@@ -45,6 +45,19 @@ declare -A DCONF_PATHS=(
   [text-editor]=/org/gnome/TextEditor/
 )
 
+# unlisted_files: report the files in gnome/dconf/ that are not in DCONF_PATHS (shell.dconf aside, which load and dump
+# handle themselves): they would never be loaded, dumped or checked. Fails when there are any.
+unlisted_files() {
+  local file name status=0
+  for file in "$ROOT_DIR/gnome/dconf/"*.dconf; do
+    name="$(basename "$file" .dconf)"
+    [ "$name" = shell ] || [ -n "${DCONF_PATHS[$name]+set}" ] && continue
+    echo "gnome/dconf/$name.dconf is not in DCONF_PATHS in scripts/gnome.sh, so it is never loaded" >&2
+    status=1
+  done
+  return "$status"
+}
+
 # Keys that hold runtime state or machine-specific paths rather than preferences, by their full path: never saved or
 # reset. dconf dump prints them under the folder they are in, so without_volatile_keys matches them per folder.
 VOLATILE_KEYS=(
@@ -212,10 +225,12 @@ load() {
     echo "Could not find the primary monitor, so the settings Dash to Panel keeps per monitor were not loaded." \
       "Run this again from a GNOME session." >&2
   fi
+  unlisted_files
 }
 
 # Save the extensions and settings of this machine to a temporary folder and compare them with the saved ones
 check_saved() {
+  local status=0
   CHECK_DIR="$(mktemp -d)"
   trap 'rm -rf "$CHECK_DIR"' EXIT
   # Start from the saved files: dump keeps the list of extensions when it cannot read them
@@ -223,7 +238,9 @@ check_saved() {
   DCONF_DIR="$CHECK_DIR/dconf"
   EXTENSIONS_FILE="$CHECK_DIR/extensions.txt"
   dump > /dev/null
-  differences "$ROOT_DIR/gnome" "$CHECK_DIR"
+  unlisted_files || status=1
+  differences "$ROOT_DIR/gnome" "$CHECK_DIR" || status=1
+  [ "$status" -eq 0 ] || return 1
   echo "The GNOME extensions and settings are the saved ones"
 }
 
