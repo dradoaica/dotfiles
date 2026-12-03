@@ -336,7 +336,7 @@ run_components() {
 
 # component_main <action>: what every component script ends with: run its on_<action> function. sources and doctor
 # run without `set -e`, as doctor.sh does, so a command that fails cannot stop the checks after it, and exit with the
-# number of checks that failed. `describe` prints TITLE, then the actions the script defines, one per line.
+# number of checks that failed, up to 255: exit codes wrap around at 256, which would turn 256 failures into success. `describe` prints TITLE, then the actions the script defines, one per line.
 component_main() {
   local action
   case "${1:-}" in
@@ -356,7 +356,7 @@ component_main() {
     sources | doctor)
       set +e
       "on_$1"
-      exit "$failed_checks"
+      exit "$((failed_checks > 255 ? 255 : failed_checks))"
       ;;
   esac
   "on_$1"

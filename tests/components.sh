@@ -94,3 +94,15 @@ output="$(
 grep -q "Component missing failed to describe itself" <<< "$output" || fail "a missing component was not reported"
 grep -qx "failed checks: 2" <<< "$output" || fail "a missing component was not counted as a failure: $output"
 ok "a component listed in COMPONENTS but missing is reported, and counts as a failure"
+
+# shellcheck disable=SC2016 # expanded by the component
+make_component many "Many" '
+on_doctor() { for _ in $(seq 300); do check "fails" false; done; }'
+output="$(
+  source "$TEST_DIR/scripts/lib.sh"
+  COMPONENTS=(many)
+  run_components doctor > /dev/null 2>&1
+  echo "failed checks: $failed_checks"
+)"
+grep -qx "failed checks: 255" <<< "$output" || fail "300 failed checks were counted as: $output"
+ok "more failed checks than an exit code can hold still count as failures"
