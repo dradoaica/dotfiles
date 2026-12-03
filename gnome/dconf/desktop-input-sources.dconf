@@ -1,3 +1,4 @@
 [/]
+show-all-sources=false
 sources=[('xkb', 'us'), ('xkb', 'ro')]
 xkb-options=@as []

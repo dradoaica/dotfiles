@@ -91,6 +91,10 @@ disable_keys = false
 onboard_profiles = true
 button_spy = true
 sidetone = false
+g_keys = false
+m_keys = false
+macro_record = false
+change_host = false
 
 [devices."unit:54c4e6a5".links."receiver:87f09dee:slot:1".capabilities]
 buttons = false
@@ -114,9 +118,21 @@ disable_keys = false
 onboard_profiles = true
 button_spy = true
 sidetone = false
+g_keys = false
+m_keys = false
+macro_record = false
+change_host = false
 
 [devices."unit:54c4e6a5".bindings]
 Back= "MouseBack"
+MiddleClick= "MiddleClick"
+
+[devices."unit:54c4e6a5".disabled_gestures.MiddleClick]
+Up = "MissionControl"
+Down = "ShowDesktop"
+Left = "PrevTab"
+Right = "NextTab"
+Click = "MiddleClick"
 
 [devices."unit:54c4e6a5".disabled_gestures.Back]
 Up = "MissionControl"
