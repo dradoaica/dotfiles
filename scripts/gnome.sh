@@ -14,78 +14,28 @@ source "$SCRIPT_DIR/lib.sh"
 DCONF_DIR="$ROOT_DIR/gnome/dconf"
 EXTENSIONS_FILE="$ROOT_DIR/gnome/extensions.txt"
 
-# File name (without .dconf) -> dconf directory
-declare -A DCONF_PATHS=(
-  ["desktop-calendar"]=/org/gnome/desktop/calendar/
-  ["desktop-input-sources"]=/org/gnome/desktop/input-sources/
-  ["desktop-interface"]=/org/gnome/desktop/interface/
-  ["desktop-peripherals"]=/org/gnome/desktop/peripherals/
-  ["desktop-privacy"]=/org/gnome/desktop/privacy/
-  ["desktop-session"]=/org/gnome/desktop/session/
-  ["desktop-sound"]=/org/gnome/desktop/sound/
-  ["desktop-wm-keybindings"]=/org/gnome/desktop/wm/keybindings/
-  ["desktop-wm-preferences"]=/org/gnome/desktop/wm/preferences/
-  ["media-keys"]=/org/gnome/settings-daemon/plugins/media-keys/
-  ["mutter"]=/org/gnome/mutter/
-  ["power"]=/org/gnome/settings-daemon/plugins/power/
-  ["shell-keybindings"]=/org/gnome/shell/keybindings/
-  ["deja-dup"]=/org/gnome/deja-dup/
-  ["extension-appindicator"]=/org/gnome/shell/extensions/appindicator/
-  ["extension-arcmenu"]=/org/gnome/shell/extensions/arcmenu/
-  ["extension-battery-health-charging"]=/org/gnome/shell/extensions/Battery-Health-Charging/
-  ["extension-bingwallpaper"]=/org/gnome/shell/extensions/bingwallpaper/
-  ["extension-burn-my-windows"]=/org/gnome/shell/extensions/burn-my-windows/
-  ["extension-compiz-windows-effect"]=/org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/
-  ["extension-dash-to-panel"]=/org/gnome/shell/extensions/dash-to-panel/
-  ["extension-ding"]=/org/gnome/shell/extensions/ding/
-  ["extension-tilingshell"]=/org/gnome/shell/extensions/tilingshell/
-  ["extension-user-theme"]=/org/gnome/shell/extensions/user-theme/
-  ["nautilus"]=/org/gnome/nautilus/preferences/
-  ["ptyxis"]=/org/gnome/Ptyxis/
-  ["text-editor"]=/org/gnome/TextEditor/
-)
+# The saved settings: each file in gnome/dconf/ (without .dconf), and the dconf folder it holds
+declare -A DCONF_PATHS=()
+while read -r name path; do
+  DCONF_PATHS["$name"]="$path"
+done < <(list_entries "$ROOT_DIR/gnome/dconf-paths.txt")
 
-# unlisted_files: report the files in gnome/dconf/ that are not in DCONF_PATHS (shell.dconf aside, which load and dump
-# handle themselves): they would never be loaded, dumped or checked. Fails when there are any.
+# unlisted_files: report the files in gnome/dconf/ that are not in gnome/dconf-paths.txt (shell.dconf aside, which
+# load and dump handle themselves): they would never be loaded, dumped or checked. Fails when there are any.
 unlisted_files() {
   local file name status=0
   for file in "$ROOT_DIR/gnome/dconf/"*.dconf; do
     name="$(basename "$file" .dconf)"
     [ "$name" = shell ] || [ -n "${DCONF_PATHS[$name]+set}" ] && continue
-    echo "gnome/dconf/$name.dconf is not in DCONF_PATHS in scripts/gnome.sh, so it is never loaded" >&2
+    echo "gnome/dconf/$name.dconf is not in gnome/dconf-paths.txt, so it is never loaded" >&2
     status=1
   done
   return "$status"
 }
 
-# Keys that hold runtime state or machine-specific paths rather than preferences, by their full path: never saved or
-# reset. dconf dump prints them under the folder they are in, so without_volatile_keys matches them per folder.
-VOLATILE_KEYS=(
-  # Déjà Dup: where and when it last backed up, and its window size
-  /org/gnome/deja-dup/google/folder
-  /org/gnome/deja-dup/local/folder
-  /org/gnome/deja-dup/periodic-timestamp
-  /org/gnome/deja-dup/prompt-check
-  /org/gnome/deja-dup/window-height
-  /org/gnome/deja-dup/window-width
-  # GNOME: the input source used last and the Num Lock state, which change as you type
-  /org/gnome/desktop/input-sources/mru-sources
-  /org/gnome/desktop/peripherals/keyboard/numlock-state
-  /org/gnome/nautilus/preferences/migrated-gtk-settings
-  /org/gnome/TextEditor/last-save-directory
-  # Extensions: the version they last ran as, the apps installed lately, and the Bing image of the day
-  /org/gnome/shell/extensions/arcmenu/recently-installed-apps
-  /org/gnome/shell/extensions/bingwallpaper/bing-json
-  /org/gnome/shell/extensions/bingwallpaper/selected-image
-  /org/gnome/shell/extensions/bingwallpaper/state
-  /org/gnome/shell/extensions/burn-my-windows/active-profile
-  /org/gnome/shell/extensions/burn-my-windows/last-extension-version
-  /org/gnome/shell/extensions/burn-my-windows/last-prefs-version
-  /org/gnome/shell/extensions/burn-my-windows/prefs-open-count
-  /org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/last-version
-  /org/gnome/shell/extensions/dash-to-panel/recently-installed-apps
-  /org/gnome/shell/extensions/tilingshell/last-version-name-installed
-)
+# Keys that hold runtime state rather than preferences, never saved or reset. dconf dump prints them under the folder
+# they are in, so without_volatile_keys matches them per folder.
+mapfile -t VOLATILE_KEYS < <(list_entries "$ROOT_DIR/gnome/volatile-keys.txt")
 
 # without_volatile_keys <dconf folder>: copy a dump of that folder from stdin to stdout without the VOLATILE_KEYS
 without_volatile_keys() {

@@ -1,0 +1,36 @@
+# The GNOME settings that are saved, read by scripts/gnome.sh: each file in gnome/dconf/ (without .dconf) and the
+# dconf folder it holds, with everything below it. To save another folder, add it here and run `make dump`. The
+# enabled extensions and the apps pinned to the panel are saved in gnome/dconf/shell.dconf, which is not listed here.
+
+# GNOME itself
+desktop-calendar                  /org/gnome/desktop/calendar/
+desktop-input-sources             /org/gnome/desktop/input-sources/
+desktop-interface                 /org/gnome/desktop/interface/
+desktop-peripherals               /org/gnome/desktop/peripherals/
+desktop-privacy                   /org/gnome/desktop/privacy/
+desktop-session                   /org/gnome/desktop/session/
+desktop-sound                     /org/gnome/desktop/sound/
+desktop-wm-keybindings            /org/gnome/desktop/wm/keybindings/
+desktop-wm-preferences            /org/gnome/desktop/wm/preferences/
+media-keys                        /org/gnome/settings-daemon/plugins/media-keys/
+mutter                            /org/gnome/mutter/
+power                             /org/gnome/settings-daemon/plugins/power/
+shell-keybindings                 /org/gnome/shell/keybindings/
+
+# Apps
+deja-dup                          /org/gnome/deja-dup/
+nautilus                          /org/gnome/nautilus/preferences/
+ptyxis                            /org/gnome/Ptyxis/
+text-editor                       /org/gnome/TextEditor/
+
+# GNOME Shell extensions
+extension-appindicator            /org/gnome/shell/extensions/appindicator/
+extension-arcmenu                 /org/gnome/shell/extensions/arcmenu/
+extension-battery-health-charging /org/gnome/shell/extensions/Battery-Health-Charging/
+extension-bingwallpaper           /org/gnome/shell/extensions/bingwallpaper/
+extension-burn-my-windows         /org/gnome/shell/extensions/burn-my-windows/
+extension-compiz-windows-effect   /org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/
+extension-dash-to-panel           /org/gnome/shell/extensions/dash-to-panel/
+extension-ding                    /org/gnome/shell/extensions/ding/
+extension-tilingshell             /org/gnome/shell/extensions/tilingshell/
+extension-user-theme              /org/gnome/shell/extensions/user-theme/

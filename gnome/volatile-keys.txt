@@ -1,0 +1,28 @@
+# Keys that hold runtime state or machine-specific paths rather than preferences, by their full path, read by
+# scripts/gnome.sh: never saved, reported or reset. Add a key here when `make doctor` keeps reporting a change you
+# did not make.
+
+# Déjà Dup: where and when it last backed up, and its window size
+/org/gnome/deja-dup/google/folder
+/org/gnome/deja-dup/local/folder
+/org/gnome/deja-dup/periodic-timestamp
+/org/gnome/deja-dup/prompt-check
+/org/gnome/deja-dup/window-height
+/org/gnome/deja-dup/window-width
+# GNOME: the input source used last and the Num Lock state, which change as you type
+/org/gnome/desktop/input-sources/mru-sources
+/org/gnome/desktop/peripherals/keyboard/numlock-state
+/org/gnome/nautilus/preferences/migrated-gtk-settings
+/org/gnome/TextEditor/last-save-directory
+# Extensions: the version they last ran as, the apps installed lately, and the Bing image of the day
+/org/gnome/shell/extensions/arcmenu/recently-installed-apps
+/org/gnome/shell/extensions/bingwallpaper/bing-json
+/org/gnome/shell/extensions/bingwallpaper/selected-image
+/org/gnome/shell/extensions/bingwallpaper/state
+/org/gnome/shell/extensions/burn-my-windows/active-profile
+/org/gnome/shell/extensions/burn-my-windows/last-extension-version
+/org/gnome/shell/extensions/burn-my-windows/last-prefs-version
+/org/gnome/shell/extensions/burn-my-windows/prefs-open-count
+/org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/last-version
+/org/gnome/shell/extensions/dash-to-panel/recently-installed-apps
+/org/gnome/shell/extensions/tilingshell/last-version-name-installed

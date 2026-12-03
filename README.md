@@ -141,7 +141,9 @@ Run `make` to list every target.
   it needs, and adding its name to `COMPONENTS` in `scripts/lib.sh`.
 - **Change GNOME or app settings** in their own preferences, then run `make dump`, review `git diff` and commit,
   naming in the message what changed (e.g. "Save settings: Dash to Panel on the left, G305 at 1600 DPI"), so
-  `git log` can find it later. `make doctor` reports settings that changed and were not saved.
+  `git log` can find it later. `make doctor` reports settings that changed and were not saved. To save another GNOME
+  settings folder, add it to [`gnome/dconf-paths.txt`](gnome/dconf-paths.txt); for a key that changes on its own,
+  such as a window size, add it to [`gnome/volatile-keys.txt`](gnome/volatile-keys.txt).
 - **Add to the shell** in a new file in `home/bash/.bashrc.d/`, not in `.bashrc`, which stays as Ubuntu ships it. For a
   program that prints shell code to load (like `fzf --bash`), use `cached_eval` from `00-cache.sh`, which keeps new
   shells fast. `.profile` loads Homebrew and Node for the GNOME session too.

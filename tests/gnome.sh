@@ -101,17 +101,19 @@ fi
 ok "a setting named like runtime state in another folder is reported"
 dconf reset /org/gnome/TextEditor/state
 
-echo "== A file not in DCONF_PATHS"
-# A new file whose folder was never added to DCONF_PATHS would otherwise be skipped without a word
+echo "== A file not in dconf-paths.txt"
+# A new file whose folder was never added to dconf-paths.txt would otherwise be skipped without a word
 echo '[/]' > "$GNOME_TEST_DIR/repo/gnome/dconf/not-listed.dconf"
 if output="$(GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" load 2>&1)"; then
-  fail "loading did not fail on a file not in DCONF_PATHS"
+  fail "loading did not fail on a file not in dconf-paths.txt"
 fi
-grep -q "not-listed.dconf is not in DCONF_PATHS" <<< "$output" || fail "loading did not name the file: $output"
+grep -q "not-listed.dconf is not in gnome/dconf-paths.txt" <<< "$output" \
+  || fail "loading did not name the file: $output"
 ok "loading fails and names the file"
 if output="$(GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" check 2>&1)"; then
-  fail "the check did not fail on a file not in DCONF_PATHS"
+  fail "the check did not fail on a file not in dconf-paths.txt"
 fi
-grep -q "not-listed.dconf is not in DCONF_PATHS" <<< "$output" || fail "the check did not name the file: $output"
+grep -q "not-listed.dconf is not in gnome/dconf-paths.txt" <<< "$output" \
+  || fail "the check did not name the file: $output"
 ok "the check fails and names the file"
 rm "$GNOME_TEST_DIR/repo/gnome/dconf/not-listed.dconf"
