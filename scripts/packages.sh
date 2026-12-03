@@ -20,6 +20,7 @@ case "${1:-}" in
 esac
 
 start_log packages
+require_target_release
 source /etc/os-release
 # Snaps install their commands here, and this shell started before they existed
 export PATH="$PATH:/snap/bin"

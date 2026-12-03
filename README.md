@@ -20,7 +20,8 @@ development workstation, and for keeping it that way.
 
 `scripts/install.sh` makes system-wide changes and replaces some of your configuration files. It:
 
-- Targets **Ubuntu 26.04 on amd64 only**, needs `sudo`, runs a full `apt-get upgrade`, and takes a while.
+- Targets **Ubuntu 26.04 on amd64 only**, and stops on anything else. It needs `sudo`, runs a full `apt-get upgrade`,
+  and takes a while.
 - Adds third-party APT sources: the PPAs in [`packages/ppas.txt`](packages/ppas.txt), each kept to the packages listed
   next to it so it cannot replace one of Ubuntu's, and the repositories in
   [`packages/repositories.txt`](packages/repositories.txt), each trusted with its own signing key.
@@ -144,6 +145,10 @@ Run `make` to list every target.
 - **Add to the shell** in a new file in `home/bash/.bashrc.d/`, not in `.bashrc`, which stays as Ubuntu ships it. For a
   program that prints shell code to load (like `fzf --bash`), use `cached_eval` from `00-cache.sh`, which keeps new
   shells fast. `.profile` loads Homebrew and Node for the GNOME session too.
+- **Move to a new Ubuntu release** by changing `TARGET_RELEASE` in [`scripts/lib.sh`](scripts/lib.sh). `make test`
+  then names the other places to change (CI's container and this README). Run `make sources` on the new release
+  first: it checks the release it runs on, and lists the PPAs, repositories and packages that release lacks.
+  `DOTFILES_ANY_RELEASE=1` lets the installer run on a release other than `TARGET_RELEASE` meanwhile.
 
 ### Machine-Specific Settings
 

@@ -8,6 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 start_log install
+require_target_release
 
 step Packages bash "$SCRIPT_DIR/packages.sh"
 step Dotfiles bash "$SCRIPT_DIR/link.sh"

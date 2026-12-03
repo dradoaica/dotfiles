@@ -18,6 +18,32 @@ die() {
   exit 1
 }
 
+# --- The Ubuntu release -------------------------------------------------------------------------------------------
+
+# The release and architecture this repository is written and tested for. CI runs in a container of the same release,
+# and the README names it; tests/release.sh checks both. To move to the next release, change it here, run `make test`
+# to find the other places that name it, and run `make sources` on the new release to see what it lacks.
+TARGET_RELEASE=26.04
+TARGET_ARCHITECTURE=amd64
+
+# require_target_release: fail, saying why, unless this machine runs the release and architecture above, so the
+# installer does not add sources made for another release. Set DOTFILES_ANY_RELEASE=1 to go on anyway, while
+# preparing the move to a new release. OS_RELEASE_FILE stands in for /etc/os-release in the tests.
+require_target_release() {
+  local release architecture
+  # shellcheck source=/dev/null
+  release="$(. "${OS_RELEASE_FILE:-/etc/os-release}" && echo "${ID:-} ${VERSION_ID:-}")"
+  architecture="$(dpkg --print-architecture)"
+  [ "$release $architecture" != "ubuntu $TARGET_RELEASE $TARGET_ARCHITECTURE" ] || return 0
+  if [ "${DOTFILES_ANY_RELEASE:-}" = 1 ]; then
+    echo "Going on with $release on $architecture, though this repository is written for Ubuntu $TARGET_RELEASE" \
+      "on $TARGET_ARCHITECTURE (DOTFILES_ANY_RELEASE=1)" >&2
+    return 0
+  fi
+  error "This is $release on $architecture, but this repository is written for Ubuntu $TARGET_RELEASE on" \
+    "$TARGET_ARCHITECTURE. Set DOTFILES_ANY_RELEASE=1 to go on anyway."
+}
+
 # --- Lists in packages/ ---------------------------------------------------------------------------------------------
 
 # Installed before anything else: what packages.sh needs to add the other sources
