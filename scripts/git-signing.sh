@@ -11,7 +11,10 @@ LOCAL_CONFIG="$HOME/.config/git/config.local"
 # Lets `git log --show-signature` and `git verify-commit` check signatures locally
 ALLOWED_SIGNERS="$HOME/.config/git/allowed_signers"
 
-gh auth status > /dev/null 2>&1 || { echo "Sign in to the GitHub CLI first: gh auth login" >&2; exit 1; }
+gh auth status > /dev/null 2>&1 || {
+  echo "Sign in to the GitHub CLI first: gh auth login" >&2
+  exit 1
+}
 
 if [ ! -f "$KEY" ]; then
   [ -d "$HOME/.ssh" ] || mkdir -m 700 "$HOME/.ssh"

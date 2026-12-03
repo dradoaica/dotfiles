@@ -8,7 +8,10 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 on_update() {
-  command -v fwupdmgr > /dev/null || { echo "fwupdmgr is not installed, skipping"; return; }
+  command -v fwupdmgr > /dev/null || {
+    echo "fwupdmgr is not installed, skipping"
+    return
+  }
   sudo fwupdmgr refresh --force
   # Exit code 2 means there was nothing to update
   sudo fwupdmgr update --assume-yes --no-reboot-check || [ $? -eq 2 ]

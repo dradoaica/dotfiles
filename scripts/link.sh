@@ -15,9 +15,18 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 mode="link"
 case "${1:-}" in
-  --check) mode="check"; shift ;;
-  --unlink) mode="unlink"; shift ;;
-  -*) echo "Usage: $(basename "$0") [--check | --unlink] [package...]" >&2; exit 1 ;;
+  --check)
+    mode="check"
+    shift
+    ;;
+  --unlink)
+    mode="unlink"
+    shift
+    ;;
+  -*)
+    echo "Usage: $(basename "$0") [--check | --unlink] [package...]" >&2
+    exit 1
+    ;;
 esac
 
 if [ "$mode" != check ] && ! command -v stow > /dev/null; then
@@ -53,7 +62,10 @@ problems=0
 while read -r link; do
   [ -n "$link" ] || continue
   case "$mode" in
-    link) rm "$link"; echo "Removed ~/${link#"$HOME"/}, which points to a file no longer in the repository" ;;
+    link)
+      rm "$link"
+      echo "Removed ~/${link#"$HOME"/}, which points to a file no longer in the repository"
+      ;;
     check)
       echo "stale     ~/${link#"$HOME"/} (points to a file no longer in the repository)"
       problems=$((problems + 1))
@@ -61,7 +73,10 @@ while read -r link; do
   esac
 done < <(stale_links)
 for package in "${packages[@]}"; do
-  [ -d "$PACKAGES_DIR/$package" ] || { echo "Unknown package: $package" >&2; exit 1; }
+  [ -d "$PACKAGES_DIR/$package" ] || {
+    echo "Unknown package: $package" >&2
+    exit 1
+  }
   case "$mode" in
     link)
       # Move aside anything at a target path that is not already our symlink

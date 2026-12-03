@@ -17,12 +17,18 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 release_asset() {
   local release asset
   release="$(github_release "$1")" || return 1
-  [ -n "$release" ] || { echo "$1 has no release that is at least $RELEASE_MIN_AGE_DAYS days old" >&2; return 1; }
+  [ -n "$release" ] || {
+    echo "$1 has no release that is at least $RELEASE_MIN_AGE_DAYS days old" >&2
+    return 1
+  }
   asset="$(jq -c --arg pattern "$2" '(.tag_name | ltrimstr("v")) as $version
     | [.assets[] | select(.name | test($pattern))][0] // empty
     | {version: $version, name, url: .browser_download_url, sha256: (.digest // "" | ltrimstr("sha256:"))}' \
     <<< "$release")"
-  [ -n "$asset" ] || { echo "No asset matching $2 in the newest $1 release" >&2; return 1; }
+  [ -n "$asset" ] || {
+    echo "No asset matching $2 in the newest $1 release" >&2
+    return 1
+  }
   # GitHub publishes a digest for each release asset uploaded since mid-2025
   if [ -z "$(jq -r '.sha256' <<< "$asset")" ]; then
     echo "$1: $(jq -r '.name' <<< "$asset") has no SHA-256 digest to check it against" >&2

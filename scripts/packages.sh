@@ -16,7 +16,10 @@ simulate=false
 case "${1:-}" in
   --simulate) simulate=true ;;
   "") ;;
-  *) echo "Usage: $(basename "$0") [--simulate]" >&2; exit 1 ;;
+  *)
+    echo "Usage: $(basename "$0") [--simulate]" >&2
+    exit 1
+    ;;
 esac
 
 start_log packages

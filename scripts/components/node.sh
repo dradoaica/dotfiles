@@ -27,7 +27,10 @@ nvm_tag() {
 on_install() {
   local tag
   tag="$(nvm_tag)"
-  [ -n "$tag" ] || { echo "Found no nvm release to install" >&2; return 1; }
+  [ -n "$tag" ] || {
+    echo "Found no nvm release to install" >&2
+    return 1
+  }
   # PROFILE=/dev/null stops the installer editing ~/.bashrc, since home/bash/.bashrc.d/nvm.sh loads nvm instead. On a
   # machine that has nvm, this updates it.
   curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$tag/install.sh" | PROFILE=/dev/null bash
@@ -37,7 +40,10 @@ on_install() {
 }
 
 on_update() {
-  [ -s "$NVM_DIR/nvm.sh" ] || { echo "nvm is not installed, skipping"; return; }
+  [ -s "$NVM_DIR/nvm.sh" ] || {
+    echo "nvm is not installed, skipping"
+    return
+  }
   # nvm is a Git checkout: move it forward to its newest release tag that is old enough, never back
   local tags newest_tag
   git -C "$NVM_DIR" fetch --tags --quiet

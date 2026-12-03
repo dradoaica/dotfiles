@@ -75,7 +75,10 @@ on_install() {
 
 # Installs the pinned version when it changes, and keeps the browsers' copy of the module current
 on_update() {
-  deb_installed idplugclassic || { echo "IDplug Classic is not installed, skipping"; return; }
+  deb_installed idplugclassic || {
+    echo "IDplug Classic is not installed, skipping"
+    return
+  }
   on_install
 }
 
@@ -84,7 +87,10 @@ on_update() {
 download_installs() {
   local dir simulation status=0
   dir="$(mktemp -d)"
-  download_verified "$URL" "$SHA256" "$dir/idplugclassic.deb" || { rm -rf "$dir"; return 1; }
+  download_verified "$URL" "$SHA256" "$dir/idplugclassic.deb" || {
+    rm -rf "$dir"
+    return 1
+  }
   if simulation="$(apt-get install --simulate "$dir/idplugclassic.deb" 2>&1)"; then
     echo "IDplug Classic $(dpkg-deb -f "$dir/idplugclassic.deb" Version) installs on this release"
   else
@@ -106,7 +112,10 @@ firefox_has_module() {
   jq -e --arg name "$MODULE_NAME" --arg path "$FIREFOX_LIBRARY" '.policies.SecurityDevices.Add[$name] == $path' \
     "$FIREFOX_POLICIES" || return 1
   snap connections firefox | awk '$2 == "firefox:pcscd" && $3 != "-" { found = 1 } END { exit !found }' \
-    || { echo "firefox:pcscd is not connected" >&2; return 1; }
+    || {
+      echo "firefox:pcscd is not connected" >&2
+      return 1
+    }
 }
 
 on_doctor() {

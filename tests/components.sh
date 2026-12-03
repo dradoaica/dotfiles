@@ -25,7 +25,10 @@ for name in "${COMPONENTS[@]}"; do
   # Functions named like an action that is not one, such as on_docter, would never run
   unknown="$(grep -oE '^(function +)?on_[a-z_]+ *\(\)' "$ROOT_DIR/scripts/components/$name.sh" \
     | sed -E 's/^(function +)?on_//; s/ *\(\)$//' \
-    | grep -vxE "$(IFS='|'; echo "${COMPONENT_ACTIONS[*]}")" || true)"
+    | grep -vxE "$(
+      IFS='|'
+      echo "${COMPONENT_ACTIONS[*]}"
+    )" || true)"
   [ -z "$unknown" ] || fail "$name defines functions for actions that do not exist: $unknown"
 done
 ok "every component has a title and at least one action, and no function for an action that does not exist"

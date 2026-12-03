@@ -12,7 +12,10 @@ on_install() {
 }
 
 on_update() {
-  command -v rustup > /dev/null || { echo "rustup is not installed, skipping"; return; }
+  command -v rustup > /dev/null || {
+    echo "rustup is not installed, skipping"
+    return
+  }
   rustup update
 }
 

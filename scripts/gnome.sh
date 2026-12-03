@@ -16,33 +16,33 @@ EXTENSIONS_FILE="$ROOT_DIR/gnome/extensions.txt"
 
 # File name (without .dconf) -> dconf directory
 declare -A DCONF_PATHS=(
-  [desktop-calendar]=/org/gnome/desktop/calendar/
-  [desktop-input-sources]=/org/gnome/desktop/input-sources/
-  [desktop-interface]=/org/gnome/desktop/interface/
-  [desktop-peripherals]=/org/gnome/desktop/peripherals/
-  [desktop-privacy]=/org/gnome/desktop/privacy/
-  [desktop-session]=/org/gnome/desktop/session/
-  [desktop-sound]=/org/gnome/desktop/sound/
-  [desktop-wm-keybindings]=/org/gnome/desktop/wm/keybindings/
-  [desktop-wm-preferences]=/org/gnome/desktop/wm/preferences/
-  [media-keys]=/org/gnome/settings-daemon/plugins/media-keys/
-  [mutter]=/org/gnome/mutter/
-  [power]=/org/gnome/settings-daemon/plugins/power/
-  [shell-keybindings]=/org/gnome/shell/keybindings/
-  [deja-dup]=/org/gnome/deja-dup/
-  [extension-appindicator]=/org/gnome/shell/extensions/appindicator/
-  [extension-arcmenu]=/org/gnome/shell/extensions/arcmenu/
-  [extension-battery-health-charging]=/org/gnome/shell/extensions/Battery-Health-Charging/
-  [extension-bingwallpaper]=/org/gnome/shell/extensions/bingwallpaper/
-  [extension-burn-my-windows]=/org/gnome/shell/extensions/burn-my-windows/
-  [extension-compiz-windows-effect]=/org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/
-  [extension-dash-to-panel]=/org/gnome/shell/extensions/dash-to-panel/
-  [extension-ding]=/org/gnome/shell/extensions/ding/
-  [extension-tilingshell]=/org/gnome/shell/extensions/tilingshell/
-  [extension-user-theme]=/org/gnome/shell/extensions/user-theme/
-  [nautilus]=/org/gnome/nautilus/preferences/
-  [ptyxis]=/org/gnome/Ptyxis/
-  [text-editor]=/org/gnome/TextEditor/
+  ["desktop-calendar"]=/org/gnome/desktop/calendar/
+  ["desktop-input-sources"]=/org/gnome/desktop/input-sources/
+  ["desktop-interface"]=/org/gnome/desktop/interface/
+  ["desktop-peripherals"]=/org/gnome/desktop/peripherals/
+  ["desktop-privacy"]=/org/gnome/desktop/privacy/
+  ["desktop-session"]=/org/gnome/desktop/session/
+  ["desktop-sound"]=/org/gnome/desktop/sound/
+  ["desktop-wm-keybindings"]=/org/gnome/desktop/wm/keybindings/
+  ["desktop-wm-preferences"]=/org/gnome/desktop/wm/preferences/
+  ["media-keys"]=/org/gnome/settings-daemon/plugins/media-keys/
+  ["mutter"]=/org/gnome/mutter/
+  ["power"]=/org/gnome/settings-daemon/plugins/power/
+  ["shell-keybindings"]=/org/gnome/shell/keybindings/
+  ["deja-dup"]=/org/gnome/deja-dup/
+  ["extension-appindicator"]=/org/gnome/shell/extensions/appindicator/
+  ["extension-arcmenu"]=/org/gnome/shell/extensions/arcmenu/
+  ["extension-battery-health-charging"]=/org/gnome/shell/extensions/Battery-Health-Charging/
+  ["extension-bingwallpaper"]=/org/gnome/shell/extensions/bingwallpaper/
+  ["extension-burn-my-windows"]=/org/gnome/shell/extensions/burn-my-windows/
+  ["extension-compiz-windows-effect"]=/org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/
+  ["extension-dash-to-panel"]=/org/gnome/shell/extensions/dash-to-panel/
+  ["extension-ding"]=/org/gnome/shell/extensions/ding/
+  ["extension-tilingshell"]=/org/gnome/shell/extensions/tilingshell/
+  ["extension-user-theme"]=/org/gnome/shell/extensions/user-theme/
+  ["nautilus"]=/org/gnome/nautilus/preferences/
+  ["ptyxis"]=/org/gnome/Ptyxis/
+  ["text-editor"]=/org/gnome/TextEditor/
 )
 
 # unlisted_files: report the files in gnome/dconf/ that are not in DCONF_PATHS (shell.dconf aside, which load and dump
@@ -250,5 +250,8 @@ case "${1:-}" in
   update) update ;;
   load) load ;;
   check) check_saved ;;
-  *) echo "Usage: $(basename "$0") dump|extensions|update|load|check" >&2; exit 1 ;;
+  *)
+    echo "Usage: $(basename "$0") dump|extensions|update|load|check" >&2
+    exit 1
+    ;;
 esac

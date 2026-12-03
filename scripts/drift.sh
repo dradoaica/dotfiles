@@ -69,7 +69,10 @@ installed() {
     flatpak list --app --columns=application | sed 's/^/flatpak:/'
   fi
   if load_homebrew; then
-    { brew leaves --installed-on-request; brew list --cask; } | sed 's/^/brew:/'
+    {
+      brew leaves --installed-on-request
+      brew list --cask
+    } | sed 's/^/brew:/'
   fi
 }
 

@@ -135,7 +135,10 @@ github_commit() {
 # match is removed
 download_verified() {
   curl -fL --retry 2 "$1" -o "$3" || return 1
-  echo "$2  $3" | sha256sum --check --quiet || { rm -f "$3"; return 1; }
+  echo "$2  $3" | sha256sum --check --quiet || {
+    rm -f "$3"
+    return 1
+  }
 }
 
 # install_deb <URL> <SHA-256>: download a .deb, check it against its SHA-256 and install it with its dependencies
@@ -179,7 +182,10 @@ all_installed() {
   shift
   installed_names="$("$@")" || return 1
   while read -r name; do
-    grep -qxF "$name" <<< "$installed_names" || { echo "not installed: $name" >&2; status=1; }
+    grep -qxF "$name" <<< "$installed_names" || {
+      echo "not installed: $name" >&2
+      status=1
+    }
   done < <(read_list "$list" | sed -E 's/^--[a-z]+[[:space:]]+//' | awk '{ print $1 }' | sed 's|.*/||')
   return "$status"
 }
@@ -210,7 +216,10 @@ url_exists() { url_found --range 0-0 "$1"; }
 replace() {
   local text
   # The x keeps the newlines at the end, which $(...) would drop
-  text="$(cat; printf x)"
+  text="$(
+    cat
+    printf x
+  )"
   text="${text%x}"
   printf '%s' "${text//"$1"/"$2"}"
 }
@@ -244,7 +253,10 @@ step() {
   shift
   echo "== $name"
   set +e
-  (set -e; "$@")
+  (
+    set -e
+    "$@"
+  )
   status=$?
   set -e
   if [ "$status" -ne 0 ]; then
@@ -341,7 +353,10 @@ component_main() {
   local action
   case "${1:-}" in
     describe)
-      [ -n "${TITLE:-}" ] || { echo "$0 sets no TITLE" >&2; exit 1; }
+      [ -n "${TITLE:-}" ] || {
+        echo "$0 sets no TITLE" >&2
+        exit 1
+      }
       echo "$TITLE"
       for action in "${COMPONENT_ACTIONS[@]}"; do
         ! declare -F "on_$action" > /dev/null || echo "$action"
@@ -349,7 +364,13 @@ component_main() {
       exit 0
       ;;
     install | update | sources | doctor | tracked) ;;
-    *) echo "Usage: $(basename "$0") $(IFS='|'; echo "${COMPONENT_ACTIONS[*]}")" >&2; exit 1 ;;
+    *)
+      echo "Usage: $(basename "$0") $(
+        IFS='|'
+        echo "${COMPONENT_ACTIONS[*]}"
+      )" >&2
+      exit 1
+      ;;
   esac
   declare -F "on_$1" > /dev/null || exit 0
   case "$1" in

@@ -8,7 +8,10 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 on_update() {
-  command -v pipx > /dev/null || { echo "pipx is not installed, skipping"; return; }
+  command -v pipx > /dev/null || {
+    echo "pipx is not installed, skipping"
+    return
+  }
   pipx upgrade-all
 }
 

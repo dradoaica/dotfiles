@@ -37,11 +37,17 @@ key_has_passphrase() {
   local keygrips keygrip
   keygrips="$(gpg --list-secret-keys --with-colons --with-keygrip "$KEY_NAME" 2> /dev/null \
     | awk -F: '$1 == "grp" { print $10 }')"
-  [ -n "$keygrips" ] || { echo "there is no secret key named $KEY_NAME" >&2; return 1; }
+  [ -n "$keygrips" ] || {
+    echo "there is no secret key named $KEY_NAME" >&2
+    return 1
+  }
   for keygrip in $keygrips; do
     gpg-connect-agent "keyinfo $keygrip" /bye \
       | awk '$2 == "KEYINFO" { found = 1; protected = ($8 == "P") } END { exit !(found && protected) }' \
-      || { echo "add a passphrase with: gpg --passwd '$KEY_NAME'" >&2; return 1; }
+      || {
+        echo "add a passphrase with: gpg --passwd '$KEY_NAME'" >&2
+        return 1
+      }
   done
 }
 
@@ -49,7 +55,10 @@ key_has_passphrase() {
 key_never_expires() {
   local keys fingerprint expiry
   keys="$(gpg --list-keys --with-colons "$KEY_NAME" 2> /dev/null)"
-  [ -n "$keys" ] || { echo "there is no key named $KEY_NAME" >&2; return 1; }
+  [ -n "$keys" ] || {
+    echo "there is no key named $KEY_NAME" >&2
+    return 1
+  }
   fingerprint="$(awk -F: '$1 == "fpr" { print $10; exit }' <<< "$keys")"
   # The key and the subkey pass encrypts with
   expiry="$(awk -F: '($1 == "pub" || $1 == "sub") && $7 != "" { print $7 }' <<< "$keys" | sort -n | head -1)"
