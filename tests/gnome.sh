@@ -6,8 +6,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=tests/lib.sh
-source "$ROOT_DIR/tests/lib.sh"
+# shellcheck source=tests/support/lib.sh
+source "$ROOT_DIR/tests/support/lib.sh"
 
 if [ -z "${GNOME_TEST_DIR:-}" ]; then
   GNOME_TEST_DIR="$(mktemp -d)"

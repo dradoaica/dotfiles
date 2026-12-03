@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Helpers shared by the tests in tests/. Source it; `make test` runs every other file here.
+# Helpers shared by the tests in tests/. Source it; `make test` runs every script in tests/ itself, not the ones here.
 
 # fail <message>: report a failed expectation and stop the test
 fail() {
