@@ -41,7 +41,8 @@ require_target_release() {
     return 0
   fi
   error "This is $release on $architecture, but this repository is written for Ubuntu $TARGET_RELEASE on" \
-    "$TARGET_ARCHITECTURE. Set DOTFILES_ANY_RELEASE=1 to go on anyway."
+    "$TARGET_ARCHITECTURE. To move it to this release, see \"Move to a new Ubuntu release\" in the README; set" \
+    "DOTFILES_ANY_RELEASE=1 to go on anyway."
 }
 
 # --- Lists in packages/ ---------------------------------------------------------------------------------------------

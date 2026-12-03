@@ -40,6 +40,11 @@ extensions_enabled() {
 echo "== Dotfiles"
 check "every dotfile is linked" bash "$SCRIPT_DIR/link.sh" --check
 
+# After a release upgrade, the repository has to be moved to the new release before a fresh install would work
+echo "== Release"
+check "this machine runs Ubuntu $TARGET_RELEASE on $TARGET_ARCHITECTURE, which the repository is written for" \
+  require_target_release
+
 echo "== Security"
 check "GitHub CLI is logged in" gh auth status
 check "Git signs commits and tags with an SSH key" commits_signed
