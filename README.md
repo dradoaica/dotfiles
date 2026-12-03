@@ -183,7 +183,8 @@ container:
 - **lint** (`make lint`): shellcheck and shfmt on every script, found by its shebang.
 - **test** (`make test`): the tests in [`tests/`](tests), each in a private home directory and settings database:
   linking and the shells the dotfiles set up, the GNOME and app settings, the components, Docker Desktop's updates,
-  drift, and the target release (named the same everywhere, and `.bashrc` and `.profile` still Ubuntu's).
+  drift, the target release (named the same everywhere, and `.bashrc` and `.profile` still Ubuntu's), and that every
+  JSON file parses.
 - **secrets**: gitleaks over the whole history, behind the pre-commit hook.
 
 The pre-push hook runs `make lint test` too, since `main` is pushed to directly. Dependabot keeps the pinned GitHub
