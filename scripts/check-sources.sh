@@ -75,8 +75,4 @@ done
 
 run_components sources
 
-if [ "$failed_checks" -gt 0 ]; then
-  echo "$failed_checks check(s) failed" >&2
-  exit 1
-fi
-echo "Every source and package works"
+finish_checks "Every source and package works"

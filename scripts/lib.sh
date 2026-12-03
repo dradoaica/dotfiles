@@ -299,6 +299,14 @@ start_log() {
   trap 'exec >&- 2>&-; wait "$log_pid"' EXIT
 }
 
+# finish_checks <message>: print the message, or how many checks failed and exit with an error
+finish_checks() {
+  if [ "$failed_checks" -gt 0 ]; then
+    die "$failed_checks check(s) failed"
+  fi
+  echo "$1"
+}
+
 # finish <message>: print the message, or list the failed steps and exit with an error
 finish() {
   if [ "${#failed_steps[@]}" -gt 0 ]; then

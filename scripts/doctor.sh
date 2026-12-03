@@ -59,8 +59,4 @@ echo "== Settings"
 check "the GNOME extensions and settings are the ones saved in gnome/" bash "$SCRIPT_DIR/gnome.sh" check
 check "the app settings are the ones saved in app-settings/" bash "$SCRIPT_DIR/app-settings.sh" check
 
-if [ "$failed_checks" -gt 0 ]; then
-  echo "$failed_checks check(s) failed" >&2
-  exit 1
-fi
-echo "Everything checks out"
+finish_checks "Everything checks out"
