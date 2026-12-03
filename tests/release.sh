@@ -1,7 +1,8 @@
 #!/bin/bash
-# Test that the Ubuntu release in TARGET_RELEASE (scripts/lib.sh) is the one CI and the README name, and that
-# require_target_release only lets the installer run on it. Reads a made-up /etc/os-release, so it passes on any
-# release. CI runs it, and so does `make test`.
+# Test that the Ubuntu release in TARGET_RELEASE (scripts/lib.sh) is the one CI and the README name, that
+# require_target_release only lets the installer run on it (from a made-up /etc/os-release), and that the linked
+# .bashrc and .profile are still the ones that release ships, with additions only after them. CI runs it in a
+# container of TARGET_RELEASE, and so does `make test`.
 
 set -euo pipefail
 
@@ -21,6 +22,25 @@ ok "CI runs in a container of TARGET_RELEASE"
 other="$(grep -noE 'Ubuntu( Desktop)? [0-9]{2}\.[0-9]{2}' "$ROOT_DIR/README.md" | grep -vF " $TARGET_RELEASE" || true)"
 [ -z "$other" ] || fail "the README names another release than TARGET_RELEASE ($TARGET_RELEASE): $other"
 ok "the README names TARGET_RELEASE and no other release"
+
+echo "== Files as Ubuntu ships them"
+# starts_as_shipped <file in home/bash> <lines before Ubuntu's>: the file holds Ubuntu's copy in /etc/skel unchanged,
+# after that many lines (a shellcheck directive), with only additions after it
+starts_as_shipped() {
+  local shipped="/etc/skel/${1##*/}" lines
+  lines="$(wc -l < "$shipped")"
+  tail -n "+$(($2 + 1))" "$ROOT_DIR/$1" | head -n "$lines" | cmp -s - "$shipped" \
+    || fail "$1 differs from Ubuntu's $shipped; keep Ubuntu's lines as they are and add only after them:
+$(tail -n "+$(($2 + 1))" "$ROOT_DIR/$1" | head -n "$lines" | diff "$shipped" - || true)"
+}
+# Ubuntu's own copies only match on the release they come from
+if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "ubuntu $TARGET_RELEASE" ]; then
+  starts_as_shipped home/bash/.bashrc 0
+  starts_as_shipped home/bash/.profile 1
+  ok ".bashrc and .profile are Ubuntu's, with additions only after them"
+else
+  echo "skipped: this machine does not run Ubuntu $TARGET_RELEASE"
+fi
 
 echo "== require_target_release"
 # release <ID> <VERSION_ID>: write a made-up os-release and point require_target_release at it
