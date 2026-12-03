@@ -16,9 +16,10 @@ apt_index="$(mktemp)"
 trap 'rm -f "$apt_index"' EXIT
 
 # add_apt_index <URL of a repository component> [architecture]: add the names its packages install or provide
-# to apt_index
+# to apt_index. Retried like the other checks (CURL_RETRY in lib.sh), with longer to download, since Ubuntu's
+# universe index is tens of megabytes.
 add_apt_index() {
-  curl -fsSL --retry 2 "$1/binary-${2:-amd64}/Packages.gz" | gzip -dc | awk '
+  curl -fsSL "${CURL_RETRY[@]}" --max-time 300 "$1/binary-${2:-amd64}/Packages.gz" | gzip -dc | awk '
     /^Package: / { print $2 }
     /^Provides: / {
       sub(/^Provides: /, "")

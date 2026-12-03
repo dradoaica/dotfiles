@@ -1,6 +1,7 @@
 # Dotfiles
 
 [![CI](https://github.com/dradoaica/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/dradoaica/dotfiles/actions/workflows/ci.yml)
+[![Sources](https://github.com/dradoaica/dotfiles/actions/workflows/sources.yml/badge.svg)](https://github.com/dradoaica/dotfiles/actions/workflows/sources.yml)
 
 Scripts and settings for turning a fresh **Ubuntu Desktop 26.04 (minimal installation, amd64)** into a complete
 development workstation, and for keeping it that way.
@@ -174,18 +175,23 @@ search the history for what you have typed, and Tab completion ignores case. The
 
 ## Testing
 
-[CI](.github/workflows/ci.yml) runs on every push to `main`, every pull request and every Monday, in an Ubuntu 26.04
-container:
+Two workflows run in an Ubuntu 26.04 container. [CI](.github/workflows/ci.yml) checks what depends only on this
+repository, on every push to `main` and every pull request:
 
-- **sources** (`make sources`): every PPA, repository, download and listed package can still be found. The weekly run
-  catches a source that broke while nothing here changed.
-- **packages**: apt can install everything in `apt.txt` together from those sources (`packages.sh --simulate`).
 - **lint** (`make lint`): shellcheck and shfmt on every script, found by its shebang.
 - **test** (`make test`): the tests in [`tests/`](tests), each in a private home directory and settings database:
   linking and the shells the dotfiles set up, the GNOME and app settings, the components, Docker Desktop's updates,
   drift, the target release (named the same everywhere, and `.bashrc` and `.profile` still Ubuntu's), and that every
   JSON file parses.
 - **secrets**: gitleaks over the whole history, behind the pre-commit hook.
+
+[Sources](.github/workflows/sources.yml) checks the outside servers the installer depends on, every Monday and when
+`packages/` or the scripts that use them change. It is kept apart, so an outage of one of those servers cannot fail a
+push that changed something else:
+
+- **sources** (`make sources`): every PPA, repository, download and listed package can still be found. The weekly run
+  catches a source that broke while nothing here changed.
+- **packages**: apt can install everything in `apt.txt` together from those sources (`packages.sh --simulate`).
 
 The pre-push hook runs `make lint test` too, since `main` is pushed to directly. Dependabot keeps the pinned GitHub
 Actions up to date.

@@ -66,8 +66,10 @@ apt_sources() {
   local ppas ppa repositories repository name key_url keyring uri suite components
   # The first word of each line; the rest are the packages wanted from the PPA
   mapfile -t ppas < <(read_list ppas.txt | awk '{ print $1 }')
+  # Without the apt-get update add-apt-repository runs after each one: every update fetches all the PPAs added so far,
+  # which takes minutes when Launchpad is slow. The step after this one updates once.
   for ppa in "${ppas[@]}"; do
-    sudo add-apt-repository -y "$ppa"
+    sudo add-apt-repository -y --no-update "$ppa"
   done
   # Keep each PPA to those packages, so it cannot replace a package from Ubuntu's archive
   ppa_preferences | sudo install -m 0644 /dev/stdin /etc/apt/preferences.d/dotfiles-ppas

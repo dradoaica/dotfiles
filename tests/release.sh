@@ -15,10 +15,14 @@ TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
 
 echo "== The release, named everywhere"
-ci_release="$(sed -nE 's/^ *container: &release ubuntu:([0-9.]+)$/\1/p' "$ROOT_DIR/.github/workflows/ci.yml")"
-[ "$ci_release" = "$TARGET_RELEASE" ] \
-  || fail "CI runs in ubuntu:${ci_release:-?}, but TARGET_RELEASE in scripts/lib.sh is $TARGET_RELEASE"
-ok "CI runs in a container of TARGET_RELEASE"
+for workflow in "$ROOT_DIR"/.github/workflows/*.yml; do
+  # Each workflow names the release once, as &release, if it runs in a container at all
+  grep -q 'container:' "$workflow" || continue
+  ci_release="$(sed -nE 's/^ *container: &release ubuntu:([0-9.]+)$/\1/p' "$workflow")"
+  [ "$ci_release" = "$TARGET_RELEASE" ] \
+    || fail "${workflow##*/} runs in ubuntu:${ci_release:-?}, but TARGET_RELEASE in scripts/lib.sh is $TARGET_RELEASE"
+done
+ok "every workflow runs in a container of TARGET_RELEASE"
 other="$(grep -noE 'Ubuntu( Desktop)? [0-9]{2}\.[0-9]{2}' "$ROOT_DIR/README.md" | grep -vF " $TARGET_RELEASE" || true)"
 [ -z "$other" ] || fail "the README names another release than TARGET_RELEASE ($TARGET_RELEASE): $other"
 ok "the README names TARGET_RELEASE and no other release"
