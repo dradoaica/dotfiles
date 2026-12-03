@@ -25,9 +25,8 @@ development workstation, and for keeping it that way.
   next to it so it cannot replace one of Ubuntu's, and the repositories in
   [`packages/repositories.txt`](packages/repositories.txt), each trusted with its own signing key.
 - Installs apps from downloads outside Ubuntu and the PPAs (GitHub releases, Docker Desktop, JetBrains Toolbox, nvm,
-  the Homebrew installer, IDplug Classic), each checked against a published or pinned SHA-256. Each is only installed
-  once it is **7 days old**, so a release published from a hijacked account has time to be withdrawn; set
-  `RELEASE_MIN_AGE_DAYS` to change that (`0` installs the newest).
+  the Homebrew installer, IDplug Classic), each checked against a SHA-256 and only once it is **7 days old**
+  (`RELEASE_MIN_AGE_DAYS` in [`scripts/lib.sh`](scripts/lib.sh) says why, and how to change it).
 - Replaces `~/.bashrc`, `~/.profile`, the Git config and the other files under [`home/`](home) with symlinks into this
   repository, moving the files it replaces to `~/.dotfiles-backup/<timestamp>/`.
 - Overwrites your GNOME settings and extensions with the ones saved in [`gnome/`](gnome), and some app settings with
@@ -93,13 +92,15 @@ Not automated, because they need you to answer prompts: proprietary drivers and 
 | `scripts/`            | The installer and the `make` targets; shared helpers are in `lib.sh`.                      |
 | `scripts/components/` | One script per tool beyond the package lists, such as Docker Desktop or Node.              |
 | `tests/`              | Tests for the scripts, which never touch your own settings.                                |
+| `docs/`               | Troubleshooting for the hardware and GNOME, beyond what `make doctor` checks.              |
 
-The scripts in `scripts/` that act on the whole machine each do their own part and then the same for every component:
-`packages.sh` installs, `update.sh` updates, `doctor.sh` checks the machine, `check-sources.sh` checks the downloads
-and `drift.sh` lists what is installed but not tracked. A component script does all five for its tool, so everything
-about Docker Desktop, say, is in [`scripts/components/docker-desktop.sh`](scripts/components/docker-desktop.sh). The
-order they run in is `COMPONENTS` in [`scripts/lib.sh`](scripts/lib.sh), which also describes what a component
-defines.
+Everything about one tool (installing, updating, checking it) is in its component script, so everything about Docker
+Desktop, say, is in [`scripts/components/docker-desktop.sh`](scripts/components/docker-desktop.sh). `COMPONENTS` in
+[`scripts/lib.sh`](scripts/lib.sh) lists them in the order they run and describes what a component defines.
+
+The scripts are bash, formatted with shfmt (its options are in [`.editorconfig`](.editorconfig)). When a script
+needs to parse or build more than a `jq` or `awk` one-liner can handle, write that part in Python, which Ubuntu
+always has, rather than more bash.
 
 [`scripts/migrations.sh`](scripts/migrations.sh) undoes what earlier versions set up and the current one no longer
 does, so an older machine ends up like a fresh install.
@@ -137,8 +138,9 @@ Run `make` to list every target.
   [`packages/ignore.txt`](packages/ignore.txt) to stop it being reported.
 - **Add a tool** that needs more than a package list by copying a script in `scripts/components/`, keeping the actions
   it needs, and adding its name to `COMPONENTS` in `scripts/lib.sh`.
-- **Change GNOME or app settings** in their own preferences, then run `make dump`, review `git diff` and commit.
-  `make doctor` reports settings that changed and were not saved.
+- **Change GNOME or app settings** in their own preferences, then run `make dump`, review `git diff` and commit,
+  naming in the message what changed (e.g. "Save settings: Dash to Panel on the left, G305 at 1600 DPI"), so
+  `git log` can find it later. `make doctor` reports settings that changed and were not saved.
 - **Add to the shell** in a new file in `home/bash/.bashrc.d/`, not in `.bashrc`, which stays as Ubuntu ships it. For a
   program that prints shell code to load (like `fzf --bash`), use `cached_eval` from `00-cache.sh`, which keeps new
   shells fast. `.profile` loads Homebrew and Node for the GNOME session too.
@@ -231,89 +233,9 @@ sudo ubuntu-drivers install nvidia-driver-595-open
 
 ## Troubleshooting
 
-### A Flatpak App Does Not Start
-
-If an app fails after an interrupted update or a full disk, check and fix the Flatpak installation:
-
-```bash
-sudo flatpak repair
-```
-
-### The Browser Does Not See the Electronic ID Card
-
-IDplug Manager shows the card's certificates, but the browsers only see them through the module that
-[`scripts/components/idplug.sh`](scripts/components/idplug.sh) adds for them; `make doctor` checks it for both. For
-Chrome, with the card in the reader, check that the module is in `~/.pki/nssdb` and lists the card's tokens:
-
-```bash
-modutil -dbdir sql:$HOME/.pki/nssdb -list "IDEMIA IDPlug"
-```
-
-In Firefox, open **Settings > Privacy & Security > Security Devices**: "IDEMIA IDPlug" should be there, with the
-card's tokens under it. Because of the policy that adds it, Firefox shows "Your browser is being managed by your
-organization" in its settings.
-
-If either is missing, run `bash scripts/components/idplug.sh install`. Then quit the browser completely and start it
-again.
-
-When a site asks for a certificate, choose the one ending in "(Autentificare)", from the **PKI Application** token,
-and enter the card's 4-digit User PIN; the other two tokens are for signing. The card locks after a few wrong PINs.
-
-If hub.mai.gov.ro answers "A apărut o eroare la autentificare, cod eroare: …" after you choose the certificate and
-enter the PIN, the browser did send the certificate: the code changes on every attempt and does not say what went
-wrong. Quit the browser completely and try again later. If it keeps failing, write to suport.hub@mai.gov.ro with the
-code and screenshots.
-
-### Login Screen Uses the Wrong Monitor Layout
-
-GNOME has no setting for the login screen layout
-([upstream issue](https://gitlab.gnome.org/GNOME/gnome-control-center/-/issues/2185)). Copy your own monitor
-configuration to it instead:
-
-```bash
-sudo cp ~/.config/monitors.xml /var/lib/gdm3/seat0/config/
-sudo chown gdm:gdm /var/lib/gdm3/seat0/config/monitors.xml
-```
-
-### Screen Brightness
-
-Try these in order. For the first two, edit `/etc/default/grub` (e.g. `sudo nano /etc/default/grub`), change the
-`GRUB_CMDLINE_LINUX_DEFAULT` line as shown, then run `sudo update-grub` and reboot.
-
-1. **Brightness controls missing after a fresh install**:
-
-   ```
-   GRUB_CMDLINE_LINUX_DEFAULT="quiet splash acpi_backlight=native"
-   ```
-
-   If that does not help, try `acpi_backlight=vendor` instead.
-
-2. **Brightness resets to 50% on every boot after a release upgrade** (Intel GPU). Force the Intel GPU to initialise
-   correctly and re-attach the eDP panel:
-
-   ```
-   GRUB_CMDLINE_LINUX_DEFAULT="quiet splash i915.force_probe=* i915.enable_dpcd_backlight=1 i915.enable_guc=3"
-   ```
-
-3. **Only `nvidia_0` is listed** in `ls /sys/class/backlight`, even though
-   `lspci -nnk | grep -iA2 "vga\|3d\|display"` shows both GPUs and `prime-select query` reports `on-demand`. Set the
-   NVIDIA backlight to full brightness at boot with a systemd service:
-
-   ```bash
-   sudo tee /etc/systemd/system/fix-screen-brightness.service > /dev/null <<'EOF'
-   [Unit]
-   Description=Fix screen brightness
-   After=multi-user.target
-
-   [Service]
-   Type=oneshot
-   ExecStart=/bin/bash -c 'echo 100 > /sys/class/backlight/nvidia_0/brightness'
-
-   [Install]
-   WantedBy=multi-user.target
-   EOF
-   sudo systemctl enable --now fix-screen-brightness.service
-   ```
+Run `make doctor` first: it says what is not set up as the installer left it, and how to fix it. Fixes for the
+problems it cannot see (a Flatpak app that does not start, the electronic ID card in the browsers, the login screen's
+monitor layout, screen brightness) are in [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Further Reading
 
