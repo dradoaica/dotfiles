@@ -79,7 +79,7 @@ upgrade_apt() {
 }
 
 # deb_installed <package>: succeed when an APT package is installed
-deb_installed() { dpkg-query -W -f='${Status}' "$1" 2> /dev/null | grep -q 'install ok installed'; }
+deb_installed() { [ "$(dpkg-query -W -f='${Status}' "$1" 2> /dev/null)" = "install ok installed" ]; }
 deb_not_installed() { ! deb_installed "$1"; }
 
 # Print the APT preferences that keep each PPA in packages/ppas.txt to its own packages. Everything a PPA offers

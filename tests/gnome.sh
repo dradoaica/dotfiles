@@ -53,7 +53,9 @@ GNOME_PRIMARY_MONITOR="" bash "$GNOME_SH" load
 expect "a key that is no longer saved is reset" /org/gnome/desktop/interface/no-longer-saved ""
 expect "a key that holds runtime state is kept" /org/gnome/shell/extensions/bingwallpaper/state "'running'"
 expect "a setting kept per monitor is left as it was" "$DASH_TO_PANEL/panel-sizes" "'{\"OLD-1\":32}'"
-if dconf dump / | grep -qF '{primary-monitor}'; then
+# Read into a variable first: under pipefail, grep -q stopping at a match can fail the pipeline and hide it
+settings="$(dconf dump /)"
+if grep -qF '{primary-monitor}' <<< "$settings"; then
   fail "the placeholder for the primary monitor was loaded as it is"
 fi
 ok "the placeholder for the primary monitor is not loaded"
@@ -64,7 +66,7 @@ ok "the saved settings are loaded"
 echo "== Load with a primary monitor"
 GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" load
 expect "the primary monitor is this machine's" "$DASH_TO_PANEL/primary-monitor" "'TST-123'"
-dconf read "$DASH_TO_PANEL/panel-sizes" | grep -qF '"TST-123":' \
+grep -qF '"TST-123":' <<< "$(dconf read "$DASH_TO_PANEL/panel-sizes")" \
   || fail "the settings kept per monitor do not name the primary monitor"
 ok "the settings kept per monitor name the primary monitor"
 

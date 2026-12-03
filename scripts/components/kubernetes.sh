@@ -56,7 +56,8 @@ on_install() {
 not_started_at_boot() {
   local services
   services="$(snap services microk8s)" || return 1
-  ! awk 'NR > 1 { print $2 }' <<< "$services" | grep -qx enabled
+  # Fails when any of its services is enabled (the second column of `snap services`)
+  awk 'NR > 1 && $2 == "enabled" { enabled = 1 } END { exit enabled }' <<< "$services"
 }
 kubeconfig_private() { [ ! -e "$HOME/.kube/config" ] || [ "$(stat -c '%a' "$HOME/.kube/config")" = 600 ]; }
 
