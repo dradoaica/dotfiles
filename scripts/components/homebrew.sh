@@ -12,10 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 installer_url() {
   local commit
   commit="$(github_commit Homebrew/install install.sh)" || return 1
-  [ -n "$commit" ] || {
-    echo "Found no commit of the Homebrew installer to install from" >&2
-    return 1
-  }
+  [ -n "$commit" ] || error "Found no commit of the Homebrew installer to install from" || return
   echo "https://raw.githubusercontent.com/Homebrew/install/$commit/install.sh"
 }
 
@@ -29,11 +26,9 @@ on_install() {
   install_each brew.txt brew install
 }
 
+is_installed() { load_homebrew; }
+
 on_update() {
-  load_homebrew || {
-    echo "Homebrew is not installed, skipping"
-    return
-  }
   brew update
   brew upgrade
   brew cleanup

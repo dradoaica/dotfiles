@@ -14,14 +14,8 @@ load_homebrew || true
 
 secrets_hook_enabled() {
   [ "$(git -C "$ROOT_DIR" config --get core.hooksPath)" = .githooks ] \
-    || {
-      echo "enable it with: git -C $ROOT_DIR config core.hooksPath .githooks" >&2
-      return 1
-    }
-  command -v gitleaks > /dev/null || {
-    echo "gitleaks is not installed: brew install gitleaks" >&2
-    return 1
-  }
+    || error "enable it with: git -C $ROOT_DIR config core.hooksPath .githooks" || return
+  command -v gitleaks > /dev/null || error "gitleaks is not installed: brew install gitleaks" || return
 }
 commits_signed() {
   if [ "$(git config --global --includes --get commit.gpgsign)" != true ] \
@@ -32,21 +26,14 @@ commits_signed() {
 }
 # The preferences that keep each PPA to the packages listed for it in packages/ppas.txt
 ppas_pinned() {
-  ppa_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-ppas \
-    || {
-      echo "write them with: make packages" >&2
-      return 1
-    }
+  ppa_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-ppas || error "write them with: make packages" || return
 }
 apt_installed() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" { print $2 }'; }
 extensions_enabled() {
   local enabled uuid
   enabled="$(gnome-extensions list --enabled)"
   while read -r uuid; do
-    grep -qxF "$uuid" <<< "$enabled" || {
-      echo "not enabled: $uuid" >&2
-      return 1
-    }
+    grep -qxF "$uuid" <<< "$enabled" || error "not enabled: $uuid" || return
   done < <(list_entries "$ROOT_DIR/gnome/extensions.txt")
 }
 

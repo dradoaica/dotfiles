@@ -73,10 +73,7 @@ while read -r link; do
   esac
 done < <(stale_links)
 for package in "${packages[@]}"; do
-  [ -d "$PACKAGES_DIR/$package" ] || {
-    echo "Unknown package: $package" >&2
-    exit 1
-  }
+  [ -d "$PACKAGES_DIR/$package" ] || die "Unknown package: $package"
   case "$mode" in
     link)
       # Move aside anything at a target path that is not already our symlink

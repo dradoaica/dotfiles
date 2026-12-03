@@ -11,11 +11,9 @@ on_install() {
   rustup install stable
 }
 
+is_installed() { command -v rustup > /dev/null; }
+
 on_update() {
-  command -v rustup > /dev/null || {
-    echo "rustup is not installed, skipping"
-    return
-  }
   rustup update
 }
 

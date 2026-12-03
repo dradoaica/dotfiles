@@ -27,10 +27,7 @@ on_install() {
   fi
   local release checksum archive
   release="$(download)"
-  [ -n "$release" ] || {
-    echo "Found no release that is at least $RELEASE_MIN_AGE_DAYS days old" >&2
-    return 1
-  }
+  [ -n "$release" ] || error "Found no release that is at least $RELEASE_MIN_AGE_DAYS days old" || return
   # "<hash> *<file name>"
   checksum="$(curl -fsSL "$(jq -r '.checksumLink' <<< "$release")" | awk '{ print $1 }')"
   archive="$(mktemp --suffix=.tar.gz)"

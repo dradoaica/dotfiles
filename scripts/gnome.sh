@@ -250,8 +250,5 @@ case "${1:-}" in
   update) update ;;
   load) load ;;
   check) check_saved ;;
-  *)
-    echo "Usage: $(basename "$0") dump|extensions|update|load|check" >&2
-    exit 1
-    ;;
+  *) die "Usage: $(basename "$0") dump|extensions|update|load|check" ;;
 esac

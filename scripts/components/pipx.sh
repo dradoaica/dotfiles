@@ -7,11 +7,9 @@ set -euo pipefail
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
+is_installed() { command -v pipx > /dev/null; }
+
 on_update() {
-  command -v pipx > /dev/null || {
-    echo "pipx is not installed, skipping"
-    return
-  }
   pipx upgrade-all
 }
 

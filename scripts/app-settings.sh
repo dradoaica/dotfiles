@@ -229,8 +229,5 @@ case "${1:-}" in
   dump) dump ;;
   load) load ;;
   check) check_saved ;;
-  *)
-    echo "Usage: $(basename "$0") dump|load|check" >&2
-    exit 1
-    ;;
+  *) die "Usage: $(basename "$0") dump|load|check" ;;
 esac

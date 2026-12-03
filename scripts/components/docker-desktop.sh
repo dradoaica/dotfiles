@@ -22,20 +22,14 @@ latest_build() {
   feed="$(curl -fsSL "$BASE_URL/appcast.xml")"
   # The feed links each build as .../amd64/<build>/docker-desktop-amd64.deb, after its <pubDate>
   build="$(grep -oE 'amd64/[0-9]+/docker-desktop-amd64\.deb' <<< "$feed" | cut -d/ -f2 | sort -n | tail -1)"
-  [ -n "$build" ] || {
-    echo "No build found in the Docker Desktop update feed" >&2
-    return 1
-  }
+  [ -n "$build" ] || error "No build found in the Docker Desktop update feed" || return
   published="$(grep -oE '<pubDate>[^<]+' <<< "$feed" | head -1 | cut -d'>' -f2)"
   if [ -z "$published" ] || ! published="$(date -d "$published" +%s)"; then
     echo "No publication date for build $build in the Docker Desktop update feed" >&2
     return 1
   fi
   checksum="$(curl -fsSL "$BASE_URL/$build/checksums.txt" | awk '$2 == "*docker-desktop-amd64.deb" { print $1 }')"
-  [ -n "$checksum" ] || {
-    echo "No checksum for docker-desktop-amd64.deb in build $build" >&2
-    return 1
-  }
+  [ -n "$checksum" ] || error "No checksum for docker-desktop-amd64.deb in build $build" || return
   echo "$build $published $checksum"
 }
 
@@ -86,11 +80,9 @@ on_install() {
   mv "$SETTINGS.new" "$SETTINGS"
 }
 
+is_installed() { [ -n "$(installed_build)" ]; }
+
 on_update() {
-  [ -n "$(installed_build)" ] || {
-    echo "Docker Desktop is not installed, skipping"
-    return
-  }
   install_latest
 }
 

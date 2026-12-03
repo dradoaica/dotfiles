@@ -3,6 +3,21 @@
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# --- Errors ---------------------------------------------------------------------------------------------------------
+
+# error <message>: print the message to stderr and fail. In a function, `<condition> || error "..." || return` fails
+# the function with the message, with or without `set -e` (inside `check`, it is off).
+error() {
+  echo "$*" >&2
+  return 1
+}
+
+# die <message>: print the message to stderr and exit with an error
+die() {
+  echo "$*" >&2
+  exit 1
+}
+
 # --- Lists in packages/ ---------------------------------------------------------------------------------------------
 
 # Installed before anything else: what packages.sh needs to add the other sources
@@ -305,6 +320,8 @@ finish() {
 #   on_sources  check, with `check`, that what it downloads can still be found (check-sources.sh)
 #   on_doctor   check, with `check`, that this machine is still set up the way on_install left it (doctor.sh)
 #   on_tracked  print the packages it installs as <manager>:<name>, so drift.sh does not report them
+# A component whose tool the user may have removed also defines is_installed, which succeeds when the tool is there:
+# update then skips the component when it fails, saying so, instead of installing the tool again.
 # It ends with `component_main "$@"`. Every script in the folder must be listed here (tests/components.sh checks): they
 # run in this order, which is also the order they are installed in, so each comes after the ones it needs.
 COMPONENTS_DIR="$ROOT_DIR/scripts/components"
@@ -348,15 +365,13 @@ run_components() {
 
 # component_main <action>: what every component script ends with: run its on_<action> function. sources and doctor
 # run without `set -e`, as doctor.sh does, so a command that fails cannot stop the checks after it, and exit with the
-# number of checks that failed, up to 255: exit codes wrap around at 256, which would turn 256 failures into success. `describe` prints TITLE, then the actions the script defines, one per line.
+# number of checks that failed, up to 255: exit codes wrap around at 256, which would turn 256 failures into success.
+# `describe` prints TITLE, then the actions the script defines, one per line.
 component_main() {
-  local action
+  local action actions="${COMPONENT_ACTIONS[*]}"
   case "${1:-}" in
     describe)
-      [ -n "${TITLE:-}" ] || {
-        echo "$0 sets no TITLE" >&2
-        exit 1
-      }
+      [ -n "${TITLE:-}" ] || die "$0 sets no TITLE"
       echo "$TITLE"
       for action in "${COMPONENT_ACTIONS[@]}"; do
         ! declare -F "on_$action" > /dev/null || echo "$action"
@@ -364,16 +379,16 @@ component_main() {
       exit 0
       ;;
     install | update | sources | doctor | tracked) ;;
-    *)
-      echo "Usage: $(basename "$0") $(
-        IFS='|'
-        echo "${COMPONENT_ACTIONS[*]}"
-      )" >&2
-      exit 1
-      ;;
+    *) die "Usage: $(basename "$0") ${actions// /|}" ;;
   esac
   declare -F "on_$1" > /dev/null || exit 0
   case "$1" in
+    update)
+      if declare -F is_installed > /dev/null && ! is_installed; then
+        echo "$TITLE is not installed, skipping"
+        exit 0
+      fi
+      ;;
     sources | doctor)
       set +e
       "on_$1"

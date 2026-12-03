@@ -109,3 +109,21 @@ output="$(
 )"
 grep -qx "failed checks: 255" <<< "$output" || fail "300 failed checks were counted as: $output"
 ok "more failed checks than an exit code can hold still count as failures"
+
+make_component absent "Absent" '
+is_installed() { false; }
+on_update() { echo "updating absent"; }'
+make_component present "Present" '
+is_installed() { true; }
+on_update() { echo "updating present"; }'
+output="$(
+  source "$TEST_DIR/scripts/lib.sh"
+  COMPONENTS=(absent present)
+  run_components update 2>&1
+  echo "failed steps: ${failed_steps[*]}"
+)"
+grep -qx "Absent is not installed, skipping" <<< "$output" || fail "an update did not say it skipped: $output"
+! grep -q "updating absent" <<< "$output" || fail "a component that is not installed was updated: $output"
+grep -qx "updating present" <<< "$output" || fail "a component that is installed was not updated: $output"
+grep -qx "failed steps: " <<< "$output" || fail "a skipped update counted as a failure: $output"
+ok "update skips a component whose is_installed fails, without failing, and runs the others"
