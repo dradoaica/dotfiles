@@ -171,7 +171,7 @@ container:
 - **sources** (`make sources`): every PPA, repository, download and listed package can still be found. The weekly run
   catches a source that broke while nothing here changed.
 - **packages**: apt can install everything in `apt.txt` together from those sources (`packages.sh --simulate`).
-- **lint** (`make lint`): shellcheck on every script.
+- **lint** (`make lint`): shellcheck and shfmt on every script, found by its shebang.
 - **test** (`make test`): the tests in [`tests/`](tests), each in a private home directory and settings database:
   linking and the shells the dotfiles set up, the GNOME and app settings, the components, Docker Desktop's updates
   and drift.

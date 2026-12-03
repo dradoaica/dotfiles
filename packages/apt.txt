@@ -27,6 +27,7 @@ pass
 pipx
 procps
 shellcheck
+shfmt
 
 # Languages
 clang

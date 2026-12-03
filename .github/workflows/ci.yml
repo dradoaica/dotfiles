@@ -59,9 +59,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install make and shellcheck
-        run: apt-get update && apt-get install -y make shellcheck
-      - name: Shellcheck
+      - name: Install make, shellcheck and shfmt
+        run: apt-get update && apt-get install -y make shellcheck shfmt
+      - name: Shellcheck and shfmt
         # The same files as `make lint` locally
         run: make lint
 

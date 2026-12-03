@@ -52,8 +52,10 @@ sources: ## Check that the PPAs, repositories and downloads the installer uses s
 signing: ## Sign Git commits and tags with an SSH key (creates it and adds it to GitHub)
 	bash scripts/git-signing.sh
 
-lint: ## Run shellcheck on the scripts
-	shellcheck $(SCRIPTS)
+lint: ## Run shellcheck on the scripts and check their formatting with shfmt
+	@shellcheck $(SCRIPTS)
+	@# shfmt takes its options from .editorconfig. .profile is left in the layout Ubuntu ships it in.
+	@shfmt --diff $(filter-out home/bash/.profile,$(SCRIPTS))
 
 test: ## Run the tests in tests/, which use a private home directory and settings database
 	@for test in tests/*.sh; do echo "== $$test"; bash "$$test" || exit 1; done
