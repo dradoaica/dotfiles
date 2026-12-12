@@ -30,8 +30,13 @@ for name in "${COMPONENTS[@]}"; do
       echo "${COMPONENT_ACTIONS[*]}"
     )" || true)"
   [ -z "$unknown" ] || fail "$name defines functions for actions that do not exist: $unknown"
+  # What the installer sets up gets a check in make doctor (CONTRIBUTING.md), so it is noticed when it breaks
+  if grep -qx install <<< "$description" && ! grep -qx doctor <<< "$description"; then
+    fail "$name installs something but defines no on_doctor to check it"
+  fi
 done
 ok "every component has a title and at least one action, and no function for an action that does not exist"
+ok "every component that installs something checks it in make doctor"
 
 echo "== run_components"
 mkdir -p "$TEST_DIR/scripts/components"

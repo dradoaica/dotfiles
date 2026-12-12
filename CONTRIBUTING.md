@@ -9,13 +9,16 @@ how to change it so it stays the way it is. Claude Code reads this file too, thr
   in [`scripts/components/`](scripts/components): copy one, and read the comment above `COMPONENTS` in
   [`scripts/lib.sh`](scripts/lib.sh) for what it can define.
 - **Everything the installer sets up gets a check in `make doctor`** (a component's `on_doctor`), so it is noticed
-  when it breaks or is changed by hand. Everything it downloads gets a check in `make sources` (`on_sources`).
+  when it breaks or is changed by hand (`tests/components.sh` fails a component without one). Everything it
+  downloads gets a check in `make sources` (`on_sources`).
 - **Removing an app** usually means only deleting it from its list: `make drift` then reports it on the machines
   that still have it, to remove by hand. The installer itself removes an app only when Ubuntu ships it (LibreOffice)
   or when it breaks something this repository installs (Solaar, which stops OpenLogi working); then the component
   purges it in `on_install` and checks in `on_doctor` that it is gone.
 - **Undoing what an earlier version set up** goes in [`scripts/migrations.sh`](scripts/migrations.sh).
 - **Settings** go in [`gnome/`](gnome) or [`app-settings/`](app-settings) through `make dump`, never by hand.
+- **A fix that cannot be automated or checked**, such as for the hardware or the login screen, goes in
+  [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
 ## Bash
 
