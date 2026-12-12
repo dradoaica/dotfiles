@@ -30,8 +30,6 @@ bash "$LINK_SH" --check > /dev/null || fail "a file is not linked after linking"
 ok "every file is linked"
 compgen -G "$HOME/.dotfiles-backup/*/.bashrc" > /dev/null || fail "the .bashrc that was there was not backed up"
 ok "the files that were there are backed up"
-# Read into a variable before grep: under pipefail, `grep -q` stopping at the first match can fail the pipeline while
-# link.sh is still writing
 output="$(bash "$LINK_SH")"
 ! grep -q "Backed up" <<< "$output" || fail "a second run backed up files again"
 ok "a second run changes nothing"

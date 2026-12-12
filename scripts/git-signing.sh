@@ -22,9 +22,6 @@ if [ ! -f "$KEY" ]; then
 fi
 public_key="$(cut -d' ' -f1,2 "$KEY.pub")"
 
-# Command output is read into variables before grep: under pipefail, `grep -q` stopping at the first match can fail
-# the pipeline.
-
 # Git signs through the SSH agent (GNOME's, which asks for the passphrase in a dialog), so commits made from IDEs,
 # which have no terminal to ask in, are signed too. ssh-add -L fails when the agent holds no keys yet.
 agent_keys="$(ssh-add -L 2> /dev/null || true)"
