@@ -40,7 +40,8 @@ sources_enabled() {
       || error "not enabled: $ppa" || status=1
   done < <(read_list ppas.txt)
   while read -r name _ _ uri suite _; do
-    grep -qF " ${uri%/} ${suite//"{codename}"/$codename}/" <<< "$policy" || error "not enabled: $name ($uri)" || status=1
+    grep -qF " ${uri%/} ${suite//"{codename}"/$codename}/" <<< "$policy" \
+      || error "not enabled: $name ($uri)" || status=1
   done < <(read_list repositories.txt)
   [ "$status" -eq 0 ] || error "add them again with: make packages"
 }

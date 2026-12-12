@@ -2,8 +2,8 @@
 # Test which nvm release `make update` moves to (on_update in scripts/components/node.sh): the newest tag that is at
 # least RELEASE_MIN_AGE_DAYS old, and never an older one than it has. nvm is a Git checkout; here it is a clone of a
 # made-up nvm repository in the test folder, whose nvm.sh records the nvm commands it is given instead of installing
-# Node. Nothing is downloaded, and the nvm and Node of the machine it runs on are not touched. Needs git; CI runs it, and
-# so does `make test`.
+# Node. Nothing is downloaded, and the nvm and Node of the machine it runs on are not touched. Needs git; CI runs it,
+# and so does `make test`.
 
 set -euo pipefail
 
