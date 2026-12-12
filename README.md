@@ -178,8 +178,8 @@ Two workflows run in an Ubuntu 26.04 container:
 - [CI](.github/workflows/ci.yml), on every push to `main` and every pull request, checks what depends only on this
   repository: `make lint`, `make test` (the tests in [`tests/`](tests), each saying at its top what it covers) and
   gitleaks over the whole history.
-- [Sources](.github/workflows/sources.yml), every Monday and when `packages/` or the scripts that use it change, runs
-  `make sources` and checks that apt can install all of `apt.txt` together. It is kept apart, so an outage of an
+- [Sources](.github/workflows/sources.yml), every Monday and when `packages/`, the GNOME extensions or the scripts
+  that use them change, runs `make sources` and checks that apt can install all of `apt.txt` together. It is kept apart, so an outage of an
   outside server cannot fail a push that changed something else, and the weekly run catches a source that broke while
   nothing here changed.
 
