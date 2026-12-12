@@ -5,8 +5,20 @@
 	defaultBranch = main
 [push]
 	autoSetupRemote = true
+	# Also push the annotated tags that point at the commits being pushed
+	followTags = true
 [pull]
 	ff = only
+[rebase]
+	# Stash uncommitted changes before a rebase, and bring them back after it
+	autoStash = true
+	# `git rebase -i` moves `git commit --fixup` commits into place
+	autoSquash = true
+	# Move the branches stacked on a rebased branch along with it
+	updateRefs = true
+[help]
+	# For a mistyped command, ask whether to run the one it most likely meant
+	autocorrect = prompt
 [fetch]
 	prune = true
 [diff]
