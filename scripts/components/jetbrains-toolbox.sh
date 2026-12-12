@@ -52,4 +52,8 @@ on_sources() {
   check "the download link and checksum of the release it would install" has_download
 }
 
+on_doctor() {
+  check "JetBrains Toolbox is installed in $INSTALL_DIR" test -x "$INSTALL_DIR/bin/jetbrains-toolbox"
+}
+
 component_main "$@"

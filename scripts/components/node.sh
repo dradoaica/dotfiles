@@ -78,4 +78,25 @@ on_sources() {
     url_exists "https://raw.githubusercontent.com/nvm-sh/nvm/${tag:-missing}/install.sh"
 }
 
+default_is_node_major() {
+  [ -s "$NVM_DIR/nvm.sh" ] || error "nvm is not installed; install it with: make packages" || return
+  local default
+  default="$(cat "$NVM_DIR/alias/default" 2> /dev/null)"
+  [ "$default" = "$NODE_MAJOR" ] || error "the default is ${default:-not set}; set it with: make update" || return
+}
+
+# What the GNOME session and the apps it starts get: a login shell that is not interactive, which finds Node through
+# .profile. Started with none of this shell's environment, which may already have Node on PATH.
+login_shell_finds_node() {
+  local version
+  version="$(env -i HOME="$HOME" USER="$USER" bash -lc 'node --version' 2>&1)" \
+    || error "a login shell finds no node: $version" || return
+  [[ "$version" == "v$NODE_MAJOR."* ]] || error "a login shell runs Node $version" || return
+}
+
+on_doctor() {
+  check "nvm is installed, with Node $NODE_MAJOR as the default" default_is_node_major
+  check "login shells, as the GNOME session starts, find Node $NODE_MAJOR" login_shell_finds_node
+}
+
 component_main "$@"

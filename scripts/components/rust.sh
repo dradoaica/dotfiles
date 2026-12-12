@@ -17,4 +17,16 @@ on_update() {
   rustup update
 }
 
+# What on_install leaves: the stable toolchain, which rustup makes the default when there is none yet
+stable_installed() {
+  local toolchains
+  toolchains="$(rustup toolchain list)" || return 1
+  grep -q '^stable-' <<< "$toolchains" || error "install it with: rustup install stable" || return
+  rustup default > /dev/null || error "set the default with: rustup default stable" || return
+}
+
+on_doctor() {
+  check "the stable Rust toolchain is installed, and a toolchain is the default" stable_installed
+}
+
 component_main "$@"
