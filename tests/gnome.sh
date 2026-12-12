@@ -118,3 +118,12 @@ grep -q "not-listed.dconf is not in gnome/dconf-paths.txt" <<< "$output" \
   || fail "the check did not name the file: $output"
 ok "the check fails and names the file"
 rm "$GNOME_TEST_DIR/repo/gnome/dconf/not-listed.dconf"
+
+echo "== A failure while loading"
+# Without the list of runtime keys, dconf_dump.py cannot say which keys to reset
+mv "$GNOME_TEST_DIR/repo/gnome/volatile-keys.txt" "$GNOME_TEST_DIR/volatile-keys.txt"
+if GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" load > /dev/null 2>&1; then
+  fail "loading went on though the keys to reset could not be found"
+fi
+mv "$GNOME_TEST_DIR/volatile-keys.txt" "$GNOME_TEST_DIR/repo/gnome/volatile-keys.txt"
+ok "loading stops when it cannot find the keys to reset"

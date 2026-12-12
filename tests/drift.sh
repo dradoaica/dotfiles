@@ -24,6 +24,9 @@ printf '%s\n' "apt:ignored-.*" "snap:core[0-9]*" > "$LISTS/ignore.txt"
 # The machine: everything listed, what Ubuntu installed itself, and one package installed by hand per manager
 cat > "$TEST_DIR/bin/stand-in" << 'EOF'
 #!/bin/sh
+# BROKEN=apt-cache makes apt-cache fail; NO_METAPACKAGES=1 answers as dpkg-query does when no ubuntu-* is installed
+[ "$(basename "$0")" != "${BROKEN:-}" ] || exit 100
+[ -z "${NO_METAPACKAGES:-}" ] || case "$*" in *"ubuntu-*"*) exit 1 ;; esac
 case "$(basename "$0") $*" in
   "apt-mark showmanual")
     # curl is a prerequisite of the installer; steam:i386 is listed without its architecture
@@ -81,3 +84,14 @@ printf '%s\n' "apt:(by-hand|third-party)" "brew:extra-formula" "flatpak:org.exam
 output="$(bash "$TEST_DIR/repo/scripts/drift.sh")"
 [ "$output" = "Everything installed is listed in packages/" ] || fail "drift.sh still reports ignored packages: $output"
 ok "ignored packages are not reported"
+
+output="$(NO_METAPACKAGES=1 bash "$TEST_DIR/repo/scripts/drift.sh")" || fail "drift.sh failed without Ubuntu's metapackages"
+[ "$output" = "Installed but not listed in packages/ (add to the matching list, or to packages/ignore.txt):
+  apt:gnome-shell" ] || fail "without Ubuntu's metapackages, drift.sh reported: $output"
+ok "without Ubuntu's metapackages installed, what they would bring is reported, and nothing fails"
+
+if output="$(BROKEN=apt-cache bash "$TEST_DIR/repo/scripts/drift.sh" 2>&1)"; then
+  fail "drift.sh succeeded though apt-cache failed: $output"
+fi
+grep -q "Could not list what is installed" <<< "$output" || fail "the failure was not reported: $output"
+ok "when finding what Ubuntu installed fails, drift.sh fails, instead of reporting everything"

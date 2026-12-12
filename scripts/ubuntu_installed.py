@@ -16,8 +16,12 @@ METAPACKAGES = {"ubuntu-minimal", "ubuntu-standard", "ubuntu-desktop", "ubuntu-d
                 "ubuntu-restricted-addons"}
 
 
-def run(*command):
-    return subprocess.run(command, capture_output=True, text=True, check=True).stdout.splitlines()
+def run(*command, ok=(0,)):
+    """The lines a command prints; fails when it exits with a status not in `ok`."""
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode not in ok:
+        sys.exit(f"{' '.join(command)} failed (exit status {result.returncode}): {result.stderr.strip()}")
+    return result.stdout.splitlines()
 
 
 def from_ubuntu_archive(packages):
@@ -45,7 +49,8 @@ def essential_or_important(manual):
 
 def installed_metapackages():
     """The metapackages of Ubuntu itself that are installed."""
-    lines = run("dpkg-query", "-W", "-f=${db:Status-Status} ${Package}\\n", "ubuntu-*")
+    # dpkg-query exits with 1 when no package matches
+    lines = run("dpkg-query", "-W", "-f=${db:Status-Status} ${Package}\\n", "ubuntu-*", ok=(0, 1))
     return {line.split()[1] for line in lines if line.startswith("installed ") and line.split()[1] in METAPACKAGES}
 
 

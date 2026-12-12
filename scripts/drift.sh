@@ -20,15 +20,16 @@ tracked() {
 
 # APT packages that were installed on request, minus the ones Ubuntu installed itself
 apt_installed() {
-  local manual
+  local manual ubuntu
   # Without the architecture suffix of foreign packages, e.g. steam:i386
-  manual="$(apt-mark showmanual | sed 's/:[a-z0-9]*$//' | sort -u)"
-  comm -23 <(echo "$manual") <(python3 -I "$SCRIPT_DIR/ubuntu_installed.py" <<< "$manual" | sort -u) | sed 's/^/apt:/'
+  manual="$(apt-mark showmanual | sed 's/:[a-z0-9]*$//' | sort -u)" || return
+  ubuntu="$(python3 -I "$SCRIPT_DIR/ubuntu_installed.py" <<< "$manual" | sort -u)" || return
+  comm -23 <(echo "$manual") <(echo "$ubuntu") | sed 's/^/apt:/'
 }
 
 # Print "<manager>:<name>" for everything installed that drift can compare
 installed() {
-  apt_installed
+  apt_installed || return
   if command -v snap > /dev/null; then
     snap list | awk 'NR > 1 { print "snap:" $1 }'
   fi
@@ -44,7 +45,10 @@ installed() {
 }
 
 ignored='^('"$(read_list ignore.txt | paste -sd'|')"')$'
-mapfile -t untracked < <(comm -23 <(installed | sort -u) <(tracked | sort -u) | grep -vE "$ignored" || true)
+# Read first: in the comparison below, a failure would go unnoticed, and everything Ubuntu installed itself would be
+# reported
+installed_now="$(installed | sort -u)" || die "Could not list what is installed; see the error above"
+mapfile -t untracked < <(comm -23 <(echo "$installed_now") <(tracked | sort -u) | grep -vE "$ignored" || true)
 
 if [ "${#untracked[@]}" -eq 0 ]; then
   echo "Everything installed is listed in packages/"

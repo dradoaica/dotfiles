@@ -135,7 +135,7 @@ update() {
 }
 
 load() {
-  local name path file key primary skipped=false
+  local name path file key stale primary skipped=false
   primary="$(primary_monitor)"
   for name in "${!DCONF_PATHS[@]}"; do
     path="${DCONF_PATHS[$name]}"
@@ -143,9 +143,11 @@ load() {
     [ -f "$file" ] || continue
     # dconf load only adds and changes keys. Reset the keys set here that are no longer saved, so a setting
     # put back to its default on the machine that saved it goes back to its default here too.
+    # Read first, so a failure stops here instead of leaving those keys set
+    stale="$(dconf dump "$path" | dconf_dump stale "$path" "$file" "$VOLATILE_KEYS")"
     while read -r key; do
-      dconf reset "$path$key"
-    done < <(dconf dump "$path" | dconf_dump stale "$path" "$file" "$VOLATILE_KEYS")
+      [ -z "$key" ] || dconf reset "$path$key"
+    done <<< "$stale"
     if [ -n "$primary" ]; then
       replace "$MONITOR_PLACEHOLDER" "$primary" < "$file" | dconf load "$path"
     else
