@@ -95,13 +95,14 @@ Not automated, because they need you to answer prompts: proprietary drivers and 
 | `scripts/lib/`        | The helpers the scripts share, one file per topic, loaded by `lib.sh`.                     |
 | `scripts/components/` | One script per tool beyond the package lists, such as Docker Desktop or Node.              |
 | `tests/`              | Tests for the scripts, which never touch your own settings.                                |
-| `docs/`               | Troubleshooting for the hardware and GNOME, beyond what `make doctor` checks.              |
+| `docs/`               | How the scripts work, what to do when a step fails, and troubleshooting.                   |
 
 Everything about one tool (installing, updating, checking it) is in its component script, so everything about Docker
 Desktop, say, is in [`scripts/components/docker-desktop.sh`](scripts/components/docker-desktop.sh). `COMPONENTS` in
 [`scripts/lib.sh`](scripts/lib.sh) lists them in the order they run and describes what a component defines.
 
 How the scripts are written, where a change goes and how it is tested are in [CONTRIBUTING.md](CONTRIBUTING.md).
+How they work inside, and what to do when a step fails, is in [docs/how-it-works.md](docs/how-it-works.md).
 
 [`scripts/migrations.sh`](scripts/migrations.sh) undoes what earlier versions set up and the current one no longer
 does, so an older machine ends up like a fresh install.

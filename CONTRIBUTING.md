@@ -1,7 +1,8 @@
 # Contributing
 
 How this repository is written, for whoever changes it next. The [README](README.md) says how to use it; this says
-how to change it so it stays the way it is. Claude Code reads this file too, through [`CLAUDE.md`](CLAUDE.md).
+how to change it so it stays the way it is, and [docs/how-it-works.md](docs/how-it-works.md) how the scripts work
+inside. Claude Code reads this file too, through [`CLAUDE.md`](CLAUDE.md).
 
 ## Where a Change Goes
 
