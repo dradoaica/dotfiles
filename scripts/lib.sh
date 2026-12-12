@@ -51,9 +51,10 @@ require_target_release() {
 # shellcheck disable=SC2034 # used by the scripts that source this file
 PREREQUISITES=(curl flatpak jq software-properties-common stow wget)
 
-# list_entries <file>: print the entries of a list, without comments and blank lines
+# list_entries <file>: print the entries of a list, without comments and blank lines. A list with no entries left is
+# not an error (grep fails with 1 when it prints nothing), but a file that cannot be read is.
 list_entries() {
-  grep -vE '^[[:space:]]*(#|$)' "$1" | sed -E 's/[[:space:]]+#.*$//'
+  { grep -vE '^[[:space:]]*(#|$)' "$1" || [ $? -eq 1 ]; } | sed -E 's/[[:space:]]+#.*$//'
 }
 
 # Print the entries of a list in packages/
