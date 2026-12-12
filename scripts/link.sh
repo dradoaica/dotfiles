@@ -115,7 +115,7 @@ if [ "$backed_up" = true ]; then
 fi
 if [ "$mode" = check ]; then
   if [ "$problems" -gt 0 ]; then
-    echo "$problems file(s) not linked or stale; run scripts/link.sh to fix" >&2
+    echo "$problems file(s) not linked or stale; run \`make link\` to fix" >&2
     exit 1
   fi
   echo "All files are linked"

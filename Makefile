@@ -5,7 +5,7 @@ SHELL := /bin/bash
 SCRIPTS = $(shell bash scripts/shell-files.sh)
 
 .DEFAULT_GOAL := help
-.PHONY: help install update packages link unlink check doctor extensions load dump lint test sources drift signing
+.PHONY: help install update packages link unlink link-status doctor extensions load dump lint test sources drift signing
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -25,7 +25,7 @@ link: ## Symlink the dotfiles in home/ into ~ (backs up replaced files)
 unlink: ## Remove the symlinks (the files stay in the repository)
 	bash scripts/link.sh --unlink
 
-check: ## Report dotfiles that are not linked
+link-status: ## Report dotfiles that are not linked (make doctor checks this and everything else)
 	bash scripts/link.sh --check
 
 doctor: ## Check that this machine is still set up the way the installer left it
