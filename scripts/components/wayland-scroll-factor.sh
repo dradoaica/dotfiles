@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wayland Scroll Factor's settings: slower touchpad scrolling, from the next login. The app itself comes from
 # packages/github-debs.txt; remove this component too if you remove it from there.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Wayland Scroll Factor"
 
 set -euo pipefail

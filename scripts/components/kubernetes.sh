@@ -3,7 +3,7 @@
 # does not run in the background or start at boot. Run `microk8s start` when you need it, and `microk8s stop` after.
 # Its credentials are merged in once, since that means starting MicroK8s; to merge them again, for example after
 # reinstalling MicroK8s, delete its context (kubectl config delete-context microk8s) and run `make packages`.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Kubernetes (MicroK8s)"
 
 set -euo pipefail

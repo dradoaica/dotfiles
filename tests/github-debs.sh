@@ -1,9 +1,9 @@
 #!/bin/bash
 # Test which GitHub release scripts/components/github-debs.sh installs: the newest one that is at least
 # RELEASE_MIN_AGE_DAYS old, never a draft or a pre-release, and only when its asset has a SHA-256 digest that the
-# download matches. github_release in lib.sh, which this goes through, also picks the nvm release. With stand-ins for
-# curl (serving made-up releases), dpkg-query and sudo, which record how they were called, so nothing is downloaded or
-# installed. CI runs it, and so does `make test`.
+# download matches. github_release in lib/downloads.sh, which this goes through, also picks the nvm release. With
+# stand-ins for curl (serving made-up releases), dpkg-query and sudo, which record how they were called, so nothing is
+# downloaded or installed. CI runs it, and so does `make test`.
 
 set -euo pipefail
 

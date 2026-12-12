@@ -2,7 +2,7 @@
 # The Craft apps (document, spreadsheet, presentation, PDF and image editors) replace LibreOffice, which comes with
 # Ubuntu, so LibreOffice is removed. ArtCraft Launcher, which installs and updates the Craft apps, comes from
 # packages/github-debs.txt; remove this component too if you remove it from there.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Craft apps"
 
 set -euo pipefail

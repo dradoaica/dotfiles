@@ -1,7 +1,7 @@
 #!/bin/bash
 # The snaps in packages/snap.txt, each line a snap followed by any `snap install` options. Snaps refresh on their
 # own; installing and updating refresh them first anyway, so everything is current when the scripts finish.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Snaps"
 
 set -euo pipefail

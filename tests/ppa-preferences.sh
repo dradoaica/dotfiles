@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test the APT preferences that ppa_preferences in scripts/lib.sh writes from packages/ppas.txt, which keep each PPA
+# Test the APT preferences that ppa_preferences in scripts/lib/apt.sh writes from packages/ppas.txt, which keep each PPA
 # from replacing a package Ubuntu provides. make doctor compares /etc/apt/preferences.d/dotfiles-ppas with what the
 # function prints, so a mistake in the function itself would go unnoticed there. Works on a copy of the scripts with a
 # made-up ppas.txt; nothing on the machine it runs on is read. CI runs it, and so does `make test`.

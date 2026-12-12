@@ -91,7 +91,8 @@ Not automated, because they need you to answer prompts: proprietary drivers and 
 | `gnome/`              | The saved GNOME extensions and settings (`dconf` dumps).                                   |
 | `app-settings/`       | App settings that cannot be symlinked: OpenLogi, Claude Code, default apps, VS Code, Helm. |
 | `system/`             | Files for `/etc`, which cannot be symlinked from `home/` (udev rules).                     |
-| `scripts/`            | The installer and the `make` targets; shared helpers are in `lib.sh`.                      |
+| `scripts/`            | The installer and the `make` targets. `lib.sh` holds the settings to change.               |
+| `scripts/lib/`        | The helpers the scripts share, one file per topic, loaded by `lib.sh`.                     |
 | `scripts/components/` | One script per tool beyond the package lists, such as Docker Desktop or Node.              |
 | `tests/`              | Tests for the scripts, which never touch your own settings.                                |
 | `docs/`               | Troubleshooting for the hardware and GNOME, beyond what `make doctor` checks.              |

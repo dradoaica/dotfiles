@@ -29,14 +29,14 @@ write that part in Python (`python3 -I`), which Ubuntu always has, rather than m
 - Scripts start with `set -euo pipefail`. Scripts that run checks (`doctor.sh`, `check-sources.sh`) leave out `-e`,
   so one failed check does not stop the others.
 - Fail a function with a message saying what to do: `<condition> || error "install it with: ..." || return`. It
-  works with and without `set -e` (see `error` in `lib.sh`).
+  works with and without `set -e` (see `error` in `scripts/lib/core.sh`).
 - **Do not pipe into `grep -q`.** grep stops at the first match, the command writing into it then dies of SIGPIPE,
   and under `pipefail` the whole pipeline fails. Read the output into a variable, then `grep -q ... <<< "$output"`.
   `make lint` rejects the pipe.
 - Read what will be saved into a variable before writing it over the saved file, so a command that fails cannot leave
   the saved file empty.
-- Download through `download_verified` or `install_deb` in `lib.sh`, against a SHA-256, and only releases at least
-  `RELEASE_MIN_AGE_DAYS` old. Download an installer script in full before running it.
+- Download through `download_verified` or `install_deb` in `scripts/lib/downloads.sh`, against a SHA-256, and only
+  releases at least `RELEASE_MIN_AGE_DAYS` old. Download an installer script in full before running it.
 
 ## Tests
 

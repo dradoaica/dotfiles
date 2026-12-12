@@ -2,7 +2,7 @@
 # ClamAV (from packages/apt.txt): keep its virus definitions up to date. Its daemon, which would hold about 1 GB of
 # signatures in memory, is not installed: ClamTk scans on demand with clamscan, without it. On a machine that has it
 # from earlier versions, it is stopped and kept from starting.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="ClamAV"
 
 set -euo pipefail

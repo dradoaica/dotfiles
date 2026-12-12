@@ -1,7 +1,7 @@
 #!/bin/bash
 # Flathub, and the Flatpak apps from it in packages/flatpak.txt, one application ID per line. Flatpak itself is one of
 # the PREREQUISITES in lib.sh.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Flatpak apps"
 
 set -euo pipefail

@@ -40,7 +40,7 @@ ok "every component that installs something checks it in make doctor"
 
 echo "== run_components"
 mkdir -p "$TEST_DIR/scripts/components"
-cp "$ROOT_DIR/scripts/lib.sh" "$TEST_DIR/scripts/"
+cp -r "$ROOT_DIR/scripts/lib.sh" "$ROOT_DIR/scripts/lib" "$TEST_DIR/scripts/"
 # make_component <name> <title> <body>
 make_component() {
   {

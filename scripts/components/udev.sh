@@ -1,6 +1,6 @@
 #!/bin/bash
 # The udev rules in system/udev/, which cannot be symlinked from home/: they go to /etc/udev/rules.d/.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="udev rules"
 
 set -euo pipefail

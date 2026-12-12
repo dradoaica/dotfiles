@@ -5,7 +5,7 @@
 # asset without one is not installed. That digest comes from the same place as the file, so it does not help when a
 # maintainer's account is taken over and a release is replaced; the wait is for that. What an app needs besides being
 # installed is in a component of its own, such as openlogi.sh.
-# shellcheck disable=SC2034 # read by component_main in lib.sh
+# shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Apps from GitHub releases"
 
 set -euo pipefail
