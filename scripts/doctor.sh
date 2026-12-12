@@ -28,6 +28,22 @@ commits_signed() {
 ppas_pinned() {
   ppa_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-ppas || error "write them with: make packages" || return
 }
+# Every PPA and repository in packages/ is one apt reads. A release upgrade disables them, and their packages then stay
+# installed but stop getting updates, without an error.
+sources_enabled() {
+  local policy codename ppa name uri suite status=0
+  policy="$(apt-cache policy)" || return 1
+  codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+  # apt-cache policy lists each source as "<priority> <URI> <suite>/<component> <architecture> Packages"
+  while read -r ppa _; do
+    grep -qF " https://ppa.launchpadcontent.net/${ppa#ppa:}/ubuntu $codename/" <<< "$policy" \
+      || error "not enabled: $ppa" || status=1
+  done < <(read_list ppas.txt)
+  while read -r name _ _ uri suite _; do
+    grep -qF " ${uri%/} ${suite//"{codename}"/$codename}/" <<< "$policy" || error "not enabled: $name ($uri)" || status=1
+  done < <(read_list repositories.txt)
+  [ "$status" -eq 0 ] || error "add them again with: make packages"
+}
 apt_installed() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" { print $2 }'; }
 extensions_enabled() {
   local enabled uuid
@@ -52,6 +68,7 @@ check "commits to this repository are checked for secrets first (gitleaks pre-co
 
 echo "== Packages"
 check "every package in packages/apt.txt is installed" all_installed apt.txt apt_installed
+check "every PPA and repository in packages/ is enabled, so their packages get updates" sources_enabled
 check "the PPAs can only replace the packages listed for them in packages/ppas.txt" ppas_pinned
 
 run_components doctor
