@@ -100,9 +100,7 @@ Everything about one tool (installing, updating, checking it) is in its componen
 Desktop, say, is in [`scripts/components/docker-desktop.sh`](scripts/components/docker-desktop.sh). `COMPONENTS` in
 [`scripts/lib.sh`](scripts/lib.sh) lists them in the order they run and describes what a component defines.
 
-The scripts are bash, formatted with shfmt (its options are in [`.editorconfig`](.editorconfig)). When a script
-needs to parse or build more than a `jq` or `awk` one-liner can handle, write that part in Python, which Ubuntu
-always has, rather than more bash.
+How the scripts are written, where a change goes and how it is tested are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [`scripts/migrations.sh`](scripts/migrations.sh) undoes what earlier versions set up and the current one no longer
 does, so an older machine ends up like a fresh install.
