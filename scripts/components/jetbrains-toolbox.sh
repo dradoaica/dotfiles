@@ -8,7 +8,8 @@ set -euo pipefail
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-INSTALL_DIR=/opt/jetbrains-toolbox
+# JETBRAINS_TOOLBOX_DIR stands in for it in the tests
+INSTALL_DIR="${JETBRAINS_TOOLBOX_DIR:-/opt/jetbrains-toolbox}"
 
 # Print, as JSON, the Linux download (link and checksumLink) of the newest release that is old enough, or nothing.
 # JetBrains dates its releases by day, and can publish two on the same day (e.g. 3.9.1 and 3.8.2), so the build

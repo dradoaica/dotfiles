@@ -43,9 +43,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install dconf, D-Bus, jq, make, Stow, and the YAML and desktop entry validators
+      - name: Install dconf, D-Bus, Git, jq, make, Stow, and the YAML and desktop entry validators
         run: >-
-          apt-get update && apt-get install -y dbus-daemon dconf-cli dconf-service desktop-file-utils jq make
+          apt-get update && apt-get install -y dbus-daemon dconf-cli dconf-service desktop-file-utils git jq make
           python3-yaml stow
       - name: Run the tests in tests/, each in an empty home directory
         # The same tests as `make test` locally
