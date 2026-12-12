@@ -173,26 +173,18 @@ search the history for what you have typed, and Tab completion ignores case. The
 
 ## Testing
 
-Two workflows run in an Ubuntu 26.04 container. [CI](.github/workflows/ci.yml) checks what depends only on this
-repository, on every push to `main` and every pull request:
+Two workflows run in an Ubuntu 26.04 container:
 
-- **lint** (`make lint`): shellcheck and shfmt on every script, found by its shebang.
-- **test** (`make test`): the tests in [`tests/`](tests), each in a private home directory and settings database:
-  linking and the shells the dotfiles set up, the GNOME and app settings, the components, Docker Desktop's updates,
-  drift, the target release (named the same everywhere, and `.bashrc` and `.profile` still Ubuntu's), and that every
-  JSON, YAML, TOML and desktop entry file parses.
-- **secrets**: gitleaks over the whole history, behind the pre-commit hook.
+- [CI](.github/workflows/ci.yml), on every push to `main` and every pull request, checks what depends only on this
+  repository: `make lint`, `make test` (the tests in [`tests/`](tests), each saying at its top what it covers) and
+  gitleaks over the whole history.
+- [Sources](.github/workflows/sources.yml), every Monday and when `packages/` or the scripts that use it change, runs
+  `make sources` and checks that apt can install all of `apt.txt` together. It is kept apart, so an outage of an
+  outside server cannot fail a push that changed something else, and the weekly run catches a source that broke while
+  nothing here changed.
 
-[Sources](.github/workflows/sources.yml) checks the outside servers the installer depends on, every Monday and when
-`packages/` or the scripts that use them change. It is kept apart, so an outage of one of those servers cannot fail a
-push that changed something else:
-
-- **sources** (`make sources`): every PPA, repository, download and listed package can still be found. The weekly run
-  catches a source that broke while nothing here changed.
-- **packages**: apt can install everything in `apt.txt` together from those sources (`packages.sh --simulate`).
-
-The pre-push hook runs `make lint test` too, since `main` is pushed to directly. Dependabot keeps the pinned GitHub
-Actions up to date.
+The pre-push hook runs `make lint test` too, since `main` is pushed to directly. How the tests keep away from your own
+settings is in [CONTRIBUTING.md](CONTRIBUTING.md#tests). Dependabot keeps the pinned GitHub Actions up to date.
 
 ## Post-Install
 
