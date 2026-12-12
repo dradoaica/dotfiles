@@ -33,19 +33,14 @@ unlisted_files() {
   return "$status"
 }
 
-# Keys that hold runtime state rather than preferences, never saved or reset. dconf dump prints them under the folder
-# they are in, so without_volatile_keys matches them per folder.
-mapfile -t VOLATILE_KEYS < <(list_entries "$ROOT_DIR/gnome/volatile-keys.txt")
+# Keys that hold runtime state rather than preferences, never saved or reset
+VOLATILE_KEYS="$ROOT_DIR/gnome/volatile-keys.txt"
+
+# dconf_dump.py reads the dumps of `dconf dump`; see its usage
+dconf_dump() { python3 -I "$SCRIPT_DIR/dconf_dump.py" "$@"; }
 
 # without_volatile_keys <dconf folder>: copy a dump of that folder from stdin to stdout without the VOLATILE_KEYS
-without_volatile_keys() {
-  awk -v folder="$1" -v volatile="${VOLATILE_KEYS[*]}" '
-    BEGIN { count = split(volatile, keys, " "); for (i = 1; i <= count; i++) skip[keys[i]] = 1 }
-    # A section is a folder below the dumped one, or [/] for the dumped one itself
-    /^\[/ { section = substr($0, 2, length($0) - 2); prefix = folder (section == "/" ? "" : section "/") }
-    /=/ && (prefix substr($0, 1, index($0, "=") - 1)) in skip { next }
-    { print }'
-}
+without_volatile_keys() { dconf_dump without-volatile "$1" "$VOLATILE_KEYS"; }
 
 # Dash to Panel keeps its per-monitor settings under each monitor's ID (<vendor>-<serial>, e.g. DEL-ABC1234), which
 # differs on every machine. The ID of the primary monitor is saved as this placeholder, and loading puts the ID of
@@ -139,12 +134,6 @@ update() {
   "$gext" --filesystem update --user --yes
 }
 
-# Print each key in a dconf dump read from stdin, relative to the dumped directory (e.g. custom0/binding)
-dconf_keys() {
-  awk '/^\[/ { section = substr($0, 2, length($0) - 2); next }
-       /=/ { key = substr($0, 1, index($0, "=") - 1); print (section == "/" ? "" : section "/") key }'
-}
-
 load() {
   local name path file key primary skipped=false
   primary="$(primary_monitor)"
@@ -156,9 +145,7 @@ load() {
     # put back to its default on the machine that saved it goes back to its default here too.
     while read -r key; do
       dconf reset "$path$key"
-    done < <(LC_ALL=C comm -23 \
-      <(dconf dump "$path" | without_volatile_keys "$path" | dconf_keys | LC_ALL=C sort) \
-      <(dconf_keys < "$file" | LC_ALL=C sort))
+    done < <(dconf dump "$path" | dconf_dump stale "$path" "$file" "$VOLATILE_KEYS")
     if [ -n "$primary" ]; then
       replace "$MONITOR_PLACEHOLDER" "$primary" < "$file" | dconf load "$path"
     else
