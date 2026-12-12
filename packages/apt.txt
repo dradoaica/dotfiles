@@ -14,6 +14,7 @@ breeze-cursor-theme
 # Development tooling
 build-essential
 ca-certificates
+desktop-file-utils  # desktop-file-validate, for tests/config-files.sh
 file
 fzf
 gh
@@ -47,6 +48,7 @@ python3-full
 python3-pip
 python3-pip-whl
 python3-venv
+python3-yaml  # for tests/config-files.sh
 ruby-full
 
 # The Docker CLI, which Docker Desktop needs. Docker Desktop, with its own engine, Compose and Buildx, comes from
