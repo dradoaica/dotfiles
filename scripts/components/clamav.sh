@@ -1,6 +1,7 @@
 #!/bin/bash
-# ClamAV (from packages/apt.txt): keep its virus definitions up to date, but do not keep its daemon running, which
-# holds about 1 GB of signatures in memory. ClamTk scans on demand with clamscan, without it.
+# ClamAV (from packages/apt.txt): keep its virus definitions up to date. Its daemon, which would hold about 1 GB of
+# signatures in memory, is not installed: ClamTk scans on demand with clamscan, without it. On a machine that has it
+# from earlier versions, it is stopped and kept from starting.
 # shellcheck disable=SC2034 # read by component_main in lib.sh
 TITLE="ClamAV"
 
@@ -10,8 +11,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 on_install() {
   sudo systemctl enable --now clamav-freshclam
-  # Its socket would start it again on the first connection
-  sudo systemctl disable --now clamav-daemon.socket clamav-daemon.service
+  # Without the daemon, systemctl fails on its missing units. Its socket would start it again on the first connection.
+  if deb_installed clamav-daemon; then
+    sudo systemctl disable --now clamav-daemon.socket clamav-daemon.service
+  fi
 }
 
 disabled() { [ "$(systemctl is-enabled "$1" 2> /dev/null)" != enabled ]; }

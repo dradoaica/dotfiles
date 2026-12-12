@@ -56,7 +56,6 @@ docker-ce-cli
 # Applications
 brasero
 clamav
-clamav-daemon
 clamtk
 deja-dup
 file-roller
