@@ -15,6 +15,10 @@ fi
 HISTSIZE=50000
 HISTFILESIZE=100000
 
+# Save when each command ran (a #<seconds> line before it in the history file), and show it in `history`. With this
+# much history, it tells a command from last week from one from last year; fzf's Ctrl+R leaves the times out.
+HISTTIMEFORMAT='%F %T  '
+
 # Write each command to the history file as soon as it runs, not only when the shell exits, so a closed or
 # crashed terminal loses nothing and new terminals (and fzf's Ctrl+R) see it. PROMPT_COMMAND is an array
 # (bash 5.1+), so this keeps whatever else, such as the terminal's own hook, is already in it.
