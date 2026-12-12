@@ -28,9 +28,12 @@ on_install() {
   local tag
   tag="$(nvm_tag)"
   [ -n "$tag" ] || error "Found no nvm release to install" || return
+  # Downloaded in full before it runs, so a failed or cut-short download stops here instead of running part of it.
   # PROFILE=/dev/null stops the installer editing ~/.bashrc, since home/bash/.bashrc.d/nvm.sh loads nvm instead. On a
   # machine that has nvm, this updates it.
-  curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$tag/install.sh" | PROFILE=/dev/null bash
+  local installer
+  installer="$(curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$tag/install.sh")"
+  PROFILE=/dev/null bash -c "$installer"
   load_nvm
   nvm install "$NODE_MAJOR"
   nvm alias default "$NODE_MAJOR"

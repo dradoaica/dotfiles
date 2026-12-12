@@ -18,9 +18,11 @@ installer_url() {
 
 on_install() {
   if ! load_homebrew; then
-    local url
+    local url installer
     url="$(installer_url)"
-    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL "$url")"
+    # Read first: inside the bash -c argument, a failed download would run an empty script and look like success
+    installer="$(curl -fsSL "$url")"
+    NONINTERACTIVE=1 /bin/bash -c "$installer"
     load_homebrew
   fi
   install_each brew.txt brew install
