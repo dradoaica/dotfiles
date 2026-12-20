@@ -7,7 +7,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 find . \( -path ./.git -o -path ./.idea -o -path ./.vscode \) -prune -o -type f -print0 \
-  | xargs -0 awk 'FNR == 1 && /^#!.*(ba)?sh$/ { print FILENAME; nextfile }
+  | xargs -0 awk 'FNR == 1 && /^#!.*[\/ ](ba)?sh$/ { print FILENAME; nextfile }
                   FNR <= 2 && /shellcheck shell=/ { print FILENAME; nextfile }
                   FNR > 2 { nextfile }' \
   | sed 's|^\./||' | sort
