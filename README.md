@@ -21,8 +21,8 @@ development workstation, and for keeping it that way.
 
 `scripts/install.sh` makes system-wide changes and replaces some of your configuration files. It:
 
-- Targets **Ubuntu 26.04 on amd64 only**, and stops on anything else. It needs `sudo`, runs a full `apt-get upgrade`,
-  and takes a while.
+- Targets **Ubuntu 26.04 on amd64 only**, and stops on anything else. Run it as yourself, not with `sudo`: it asks for
+  `sudo` where it needs it. It runs a full `apt-get upgrade`, and takes a while.
 - Adds third-party APT sources: the PPAs in [`packages/ppas.txt`](packages/ppas.txt), each kept to the packages listed
   next to it so it cannot replace one of Ubuntu's, and the repositories in
   [`packages/repositories.txt`](packages/repositories.txt), each trusted with its own signing key.

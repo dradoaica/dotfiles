@@ -38,6 +38,13 @@ require_target_release() {
     "DOTFILES_ANY_RELEASE=1 to go on anyway."
 }
 
+# require_not_root: fail unless the script runs as the user it sets up. Run with sudo, it would link the dotfiles into
+# /root and install nvm, Homebrew and the user's settings for root; it calls sudo itself where it needs to.
+require_not_root() {
+  [ "$(id -u)" -ne 0 ] || error "Run this as the user to set up, not as root or with sudo: it asks for sudo itself" \
+    "where it needs to."
+}
+
 # --- Lists in packages/ -----------------------------------------------------------------------------------------------
 
 # list_entries <file>: print the entries of a list, without comments and blank lines. A list with no entries left is

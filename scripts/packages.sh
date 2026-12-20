@@ -19,6 +19,8 @@ case "${1:-}" in
   *) die "Usage: $(basename "$0") [--simulate]" ;;
 esac
 
+# CI simulates the install in a container, where it runs as root and installs nothing for a user
+[ "$simulate" = true ] || require_not_root
 start_log packages
 require_target_release
 source /etc/os-release

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Test that the Ubuntu release in TARGET_RELEASE (scripts/lib.sh) is the one CI and the README name, that
 # require_target_release only lets the installer run on it (from a made-up /etc/os-release), and that the linked
-# .bashrc and .profile are still the ones that release ships, with additions only after them. CI runs it in a
-# container of TARGET_RELEASE, and so does `make test`.
+# .bashrc and .profile are still the ones that release ships, with additions only after them, and that
+# require_not_root refuses root. CI runs it in a container of TARGET_RELEASE, and so does `make test`.
 
 set -euo pipefail
 
@@ -75,3 +75,16 @@ release ubuntu 99.04
 output="$(DOTFILES_ANY_RELEASE=1 require_target_release 2>&1)" || fail "DOTFILES_ANY_RELEASE=1 did not go on"
 grep -q "DOTFILES_ANY_RELEASE=1" <<< "$output" || fail "going on with another release was not reported: $output"
 ok "DOTFILES_ANY_RELEASE=1 goes on with another release, saying so"
+
+echo "== require_not_root"
+# A stand-in for id, so this runs the same as root (in CI's container) and as a user
+mkdir -p "$TEST_DIR/bin"
+# shellcheck disable=SC2016 # $TEST_UID is for the stand-in to expand
+printf '#!/bin/sh\necho "$TEST_UID"\n' > "$TEST_DIR/bin/id"
+chmod +x "$TEST_DIR/bin/id"
+TEST_UID=1000 PATH="$TEST_DIR/bin:$PATH" require_not_root || fail "a user was refused"
+if output="$(TEST_UID=0 PATH="$TEST_DIR/bin:$PATH" require_not_root 2>&1)"; then
+  fail "root was accepted"
+fi
+grep -q "not as root or with sudo" <<< "$output" || fail "the refusal does not say why: $output"
+ok "a user is accepted, and root is refused, saying to run it as the user"
