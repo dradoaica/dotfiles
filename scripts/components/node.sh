@@ -19,21 +19,32 @@ load_nvm() {
   . "$NVM_DIR/nvm.sh"
 }
 
-# Print the newest nvm release tag that is old enough, or nothing
-nvm_tag() {
-  github_release nvm-sh/nvm | jq -r '.tag_name // empty'
+# Print the commit of the newest nvm release that is old enough. The release's date does not change when its tag is
+# moved to another commit after it is published, so the commit must be old enough too. A commit's date is written by
+# whoever makes it, so this stops a tag moved to a new commit, unless that commit's date was forged as well.
+nvm_commit() {
+  local release tag commit
+  release="$(github_release nvm-sh/nvm)" || return 1
+  tag="$(jq -r '.tag_name // empty' <<< "$release")"
+  [ -n "$tag" ] || error "Found no nvm release that is at least $RELEASE_MIN_AGE_DAYS days old" || return
+  commit="$(github_api "repos/nvm-sh/nvm/commits/$tag")" || return 1
+  jq -e --argjson cutoff "$(release_cutoff)" '(.commit.committer.date | fromdateiso8601) <= $cutoff' <<< "$commit" \
+    > /dev/null || error "nvm $tag points at commit $(jq -r '.sha' <<< "$commit"), made on" \
+    "$(jq -r '.commit.committer.date' <<< "$commit"), less than $RELEASE_MIN_AGE_DAYS days ago: the tag may have been" \
+    "moved since the release. Check https://github.com/nvm-sh/nvm/releases/tag/$tag" || return
+  jq -r '.sha' <<< "$commit"
 }
 
 on_install() {
-  local tag
-  tag="$(nvm_tag)"
-  [ -n "$tag" ] || error "Found no nvm release to install" || return
+  local commit
+  commit="$(nvm_commit)"
   # Downloaded in full before it runs, so a failed or cut-short download stops here instead of running part of it.
-  # PROFILE=/dev/null stops the installer editing ~/.bashrc, since home/bash/.bashrc.d/nvm.sh loads nvm instead. On a
-  # machine that has nvm, this updates it.
+  # The installer and the nvm it checks out (NVM_INSTALL_VERSION) both come from that commit, not from the tag, which
+  # could be moved in between. PROFILE=/dev/null stops the installer editing ~/.bashrc, since
+  # home/bash/.bashrc.d/nvm.sh loads nvm instead. On a machine that has nvm, this updates it.
   local installer
-  installer="$(curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$tag/install.sh")"
-  PROFILE=/dev/null bash -c "$installer"
+  installer="$(curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$commit/install.sh")"
+  NVM_INSTALL_VERSION="$commit" PROFILE=/dev/null bash -c "$installer"
   load_nvm
   nvm install "$NODE_MAJOR"
   nvm alias default "$NODE_MAJOR"
@@ -74,11 +85,15 @@ on_update() {
   done
 }
 
+installer_found() {
+  local commit
+  commit="$(nvm_commit)" || return 1
+  url_exists "https://raw.githubusercontent.com/nvm-sh/nvm/$commit/install.sh" || return 1
+  echo "commit $commit"
+}
+
 on_sources() {
-  local tag
-  tag="$(nvm_tag)" || true
-  check "nvm installer (release: ${tag:-not found})" \
-    url_exists "https://raw.githubusercontent.com/nvm-sh/nvm/${tag:-missing}/install.sh"
+  check "the nvm installer, at the commit of the release it would install" installer_found
 }
 
 default_is_node_major() {
