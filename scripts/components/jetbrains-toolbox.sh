@@ -10,6 +10,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 # JETBRAINS_TOOLBOX_DIR stands in for it in the tests
 INSTALL_DIR="${JETBRAINS_TOOLBOX_DIR:-/opt/jetbrains-toolbox}"
+# Toolbox writes this on its first start, which puts it in the app menu
+DESKTOP_ENTRY="$HOME/.local/share/applications/jetbrains-toolbox.desktop"
 
 # Print, as JSON, the Linux download (link and checksumLink) of the newest release that is old enough, or nothing.
 # JetBrains dates its releases by day, and can publish two on the same day (e.g. 3.9.1 and 3.8.2), so the build
@@ -39,10 +41,17 @@ on_install() {
   sudo mkdir -p "$INSTALL_DIR"
   sudo tar -xzf "$archive" -C "$INSTALL_DIR" --strip-components=1
   sudo chmod +x "$INSTALL_DIR/bin/jetbrains-toolbox"
-  # The first start registers its desktop entry and autostart
+  # The first start registers its desktop entry and autostart. Wait for the entry, for up to a minute on a slow first
+  # start, then stop it again.
   "$INSTALL_DIR/bin/jetbrains-toolbox" &
-  sleep 5
+  local waited
+  for waited in $(seq 60); do
+    [ ! -f "$DESKTOP_ENTRY" ] || break
+    sleep 1
+  done
   pkill jetbrains-toolbox || true
+  [ -f "$DESKTOP_ENTRY" ] || error "JetBrains Toolbox did not register itself in $waited seconds; start it once" \
+    "from the app menu or with $INSTALL_DIR/bin/jetbrains-toolbox" || return
 }
 
 has_download() {
@@ -55,6 +64,7 @@ on_sources() {
 
 on_doctor() {
   check "JetBrains Toolbox is installed in $INSTALL_DIR" test -x "$INSTALL_DIR/bin/jetbrains-toolbox"
+  check "JetBrains Toolbox is in the app menu (it registers itself on its first start)" test -f "$DESKTOP_ENTRY"
 }
 
 component_main "$@"
