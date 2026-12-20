@@ -127,3 +127,18 @@ if GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" load > /dev/null 2>&1; then
 fi
 mv "$GNOME_TEST_DIR/volatile-keys.txt" "$GNOME_TEST_DIR/repo/gnome/volatile-keys.txt"
 ok "loading stops when it cannot find the keys to reset"
+
+echo "== A failure while saving"
+# Without the list of runtime keys, dconf_dump.py cannot leave them out of what it saves
+mv "$GNOME_TEST_DIR/repo/gnome/volatile-keys.txt" "$GNOME_TEST_DIR/volatile-keys.txt"
+if GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" dump > /dev/null 2>&1; then
+  fail "saving went on though the runtime keys could not be left out"
+fi
+mv "$GNOME_TEST_DIR/volatile-keys.txt" "$GNOME_TEST_DIR/repo/gnome/volatile-keys.txt"
+for file in "$ROOT_DIR"/gnome/dconf/*.dconf; do
+  diff <(settings "$GNOME_TEST_DIR/repo/gnome/dconf/${file##*/}") <(settings "$file") > /dev/null \
+    || fail "a failed save changed ${file##*/}"
+done
+leftovers="$(find "$GNOME_TEST_DIR/repo/gnome/dconf" -name '*.new')"
+[ -z "$leftovers" ] || fail "a failed save left files behind: $leftovers"
+ok "saving stops when it fails, keeping the saved files as they were"

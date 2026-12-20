@@ -77,10 +77,17 @@ dump() {
     echo "Could not find the primary monitor, so the monitor IDs in the settings are saved as they are" >&2
   fi
   mkdir -p "$DCONF_DIR"
+  local file
   for name in "${!DCONF_PATHS[@]}"; do
-    # With no primary monitor, this replaces the placeholder with itself
-    dconf dump "${DCONF_PATHS[$name]}" | without_volatile_keys "${DCONF_PATHS[$name]}" \
-      | replace "${primary:-$MONITOR_PLACEHOLDER}" "$MONITOR_PLACEHOLDER" > "$DCONF_DIR/$name.dconf"
+    file="$DCONF_DIR/$name.dconf"
+    # Written next to the saved file and moved over it only when complete, so a failure keeps the saved one. With no
+    # primary monitor, this replaces the placeholder with itself.
+    if ! dconf dump "${DCONF_PATHS[$name]}" | without_volatile_keys "${DCONF_PATHS[$name]}" \
+      | replace "${primary:-$MONITOR_PLACEHOLDER}" "$MONITOR_PLACEHOLDER" > "$file.new"; then
+      rm -f "$file.new"
+      error "Could not save ${DCONF_PATHS[$name]}; kept gnome/dconf/$name.dconf" || return
+    fi
+    mv "$file.new" "$file"
   done
   # Only the enabled extensions and the apps pinned to the panel from /org/gnome/shell/, not the whole tree
   local key value
