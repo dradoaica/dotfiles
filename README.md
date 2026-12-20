@@ -192,6 +192,12 @@ Two workflows run in an Ubuntu 26.04 container:
 The pre-push hook runs `make lint test` too, since `main` is pushed to directly. How the tests keep away from your own
 settings is in [CONTRIBUTING.md](CONTRIBUTING.md#tests). Dependabot keeps the pinned GitHub Actions up to date.
 
+`main` is what [`bootstrap.sh`](scripts/bootstrap.sh) installs from, so a ruleset on GitHub ("Protect main", under
+**Settings > Rules**) refuses commits that are not signed (see [Commit Signing](#commit-signing)), force pushes, and
+deleting the branch. It does not wait for CI, which would refuse the direct pushes: CI only runs once they are
+public. Merge pull requests with **Squash and merge** or a merge commit, which GitHub signs; **Rebase and merge** does
+not sign the commits, so the ruleset refuses them.
+
 ## Post-Install
 
 ### GitHub CLI
