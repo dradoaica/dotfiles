@@ -59,6 +59,21 @@ feed() {
 EOF
   echo "${3:-$DEB_SHA256} *docker-desktop-amd64.deb" > "$STATE/checksums.txt"
 }
+# feed_of <build> <published this many days ago> [<build> <days>...]: a feed listing several builds, in that order,
+# each matching the checksum of the made-up download
+feed_of() {
+  {
+    echo '<rss><channel>'
+    while [ $# -gt 0 ]; do
+      echo "<item><pubDate>$(date -u -d "-$2 days" +%Y-%m-%dT%H:%M:%SZ)</pubDate>"
+      echo "  <enclosure url=\"https://desktop.docker.com/linux/main/amd64/$1/docker-desktop-amd64.deb\"></enclosure>"
+      echo '</item>'
+      shift 2
+    done
+    echo '</channel></rss>'
+  } > "$STATE/appcast.xml"
+  echo "$DEB_SHA256 *docker-desktop-amd64.deb" > "$STATE/checksums.txt"
+}
 # installed <build>: Docker Desktop is installed at that build; with no build, it is not installed
 installed() {
   if [ -n "${1:-}" ]; then echo "4.99.0-$1" > "$STATE/installed"; else rm -f "$STATE/installed"; fi
@@ -90,6 +105,18 @@ feed 300 10
 run update
 { [ "$status" -eq 0 ] && apt_installed; } || fail "a build 10 days old was not installed: $output"
 ok "a newer build is installed once it is 7 days old"
+
+# The newest build is judged by its own date, not by the date of the build the feed happens to list first
+installed 200
+feed_of 250 10 300 3
+run update
+{ [ "$status" -eq 0 ] && grep -q "build 300 is 3 days old; keeping build 200" <<< "$output" && ! apt_installed; } \
+  || fail "the newest build was judged by another build's date: $output"
+feed_of 300 3 250 10
+run update
+{ [ "$status" -eq 0 ] && grep -q "build 300 is 3 days old; keeping build 200" <<< "$output" && ! apt_installed; } \
+  || fail "the newest build, listed first, was judged by another build's date: $output"
+ok "with several builds in the feed, the newest is judged by its own date, in either order"
 
 feed 300 10 0000000000000000000000000000000000000000000000000000000000000000
 run update

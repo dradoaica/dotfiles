@@ -19,11 +19,19 @@ SETTINGS="$HOME/.docker/desktop/settings-store.json"
 # Print "<build> <published, in seconds since 1970> <SHA-256>" for the newest build in the update feed
 latest_build() {
   local feed build published checksum
+  local newest
   feed="$(curl -fsSL "$BASE_URL/appcast.xml")"
-  # The feed links each build as .../amd64/<build>/docker-desktop-amd64.deb, after its <pubDate>
-  build="$(grep -oE 'amd64/[0-9]+/docker-desktop-amd64\.deb' <<< "$feed" | cut -d/ -f2 | sort -n | tail -1)"
+  # Each <item> of the feed links a build as .../amd64/<build>/docker-desktop-amd64.deb and gives its <pubDate>. Pair
+  # them up item by item, as "<build> <date>", and take the highest build with its own date, whatever order the feed
+  # lists them in.
+  newest="$(grep -oE '<item>|amd64/[0-9]+/docker-desktop-amd64\.deb|<pubDate>[^<]+' <<< "$feed" \
+    | awk -F'[/>]' '
+      $0 == "<item>" { if (build != "") print build, date; build = date = ""; next }
+      /^<pubDate>/ { date = $2; next }
+      { build = $2 }
+      END { if (build != "") print build, date }' | sort -n | tail -1)" || true
+  read -r build published <<< "$newest"
   [ -n "$build" ] || error "No build found in the Docker Desktop update feed" || return
-  published="$(grep -oE '<pubDate>[^<]+' <<< "$feed" | head -1 | cut -d'>' -f2)"
   if [ -z "$published" ] || ! published="$(date -d "$published" +%s)"; then
     echo "No publication date for build $build in the Docker Desktop update feed" >&2
     return 1
