@@ -64,8 +64,9 @@ load_openlogi() {
 CLAUDE_SETTINGS="$HOME/.claude/settings.json"
 # The settings that are saved. Anything else in the file, such as an env block holding an API token, is left out, and
 # kept as it is on this machine when the saved ones are loaded. The repository is public: add a key here only when
-# what it holds is safe to publish.
-CLAUDE_SAVED_KEYS='["model", "modelSettings", "theme", "enabledPlugins", "extraKnownMarketplaces", "autoMode"]'
+# what it holds is safe to publish. autoMode is left out: it describes this machine and its defences (which branches
+# are protected, what is trusted), which is of more use to an attacker than to another machine.
+CLAUDE_SAVED_KEYS='["model", "modelSettings", "theme", "enabledPlugins", "extraKnownMarketplaces"]'
 # The settings name files in the home directory by their full path. They are saved with this in its place, and loaded
 # with the home directory of the user who loads them.
 HOME_PLACEHOLDER="{home}"
