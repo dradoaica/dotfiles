@@ -26,9 +26,13 @@ development workstation, and for keeping it that way.
 - Adds third-party APT sources: the PPAs in [`packages/ppas.txt`](packages/ppas.txt), each kept to the packages listed
   next to it so it cannot replace one of Ubuntu's, and the repositories in
   [`packages/repositories.txt`](packages/repositories.txt), each trusted with its own signing key.
-- Installs apps from downloads outside Ubuntu and the PPAs (GitHub releases, Docker Desktop, JetBrains Toolbox, nvm,
-  the Homebrew installer, IDplug Classic), each checked against a SHA-256 and only once it is **7 days old**
-  (`RELEASE_MIN_AGE_DAYS` in [`scripts/lib.sh`](scripts/lib.sh) says why, and how to change it).
+- Installs apps from downloads outside Ubuntu and the PPAs (GitHub releases, Docker Desktop, JetBrains Toolbox, nvm
+  and the Homebrew installer) only once they are **7 days old** (`RELEASE_MIN_AGE_DAYS` in
+  [`scripts/lib.sh`](scripts/lib.sh) says why, and how to change it), each checked against a SHA-256 or fetched at a
+  fixed commit. IDplug Classic is pinned to one file by its SHA-256.
+- Does **not** hold back what the package managers install: the packages from Ubuntu's archive and the PPAs, the
+  snaps, the Flatpak apps, and Homebrew's formulae and casks (Claude Code, gitleaks, Helm, K9s...) are installed and
+  updated as their stores publish them, signed or checked by each store's own means.
 - Replaces `~/.bashrc`, `~/.profile`, the Git config and the other files under [`home/`](home) with symlinks into this
   repository, moving the files it replaces to `~/.dotfiles-backup/<timestamp>/`.
 - Overwrites your GNOME settings and extensions with the ones saved in [`gnome/`](gnome), and some app settings with

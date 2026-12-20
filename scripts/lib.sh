@@ -15,7 +15,8 @@ TARGET_ARCHITECTURE=amd64
 # What the installer downloads from outside Ubuntu's archive and the PPAs (GitHub releases, nvm, the Homebrew
 # installer, Docker Desktop, JetBrains Toolbox) is only installed once it is this many days old. A release published
 # from a maintainer's hijacked account then has a week to be noticed and withdrawn before it is installed here.
-# Set RELEASE_MIN_AGE_DAYS to change the wait; 0 installs the newest release.
+# Set RELEASE_MIN_AGE_DAYS to change the wait; 0 installs the newest release. It does not apply to what APT, snap,
+# Flatpak and Homebrew install from their own stores, which always install their newest release.
 RELEASE_MIN_AGE_DAYS="${RELEASE_MIN_AGE_DAYS:-7}"
 
 # Installed before anything else: what packages.sh needs to add the other sources
