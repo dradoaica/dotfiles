@@ -40,7 +40,8 @@ apt_sources() {
   local apt_dir="${APT_DIR:-/etc/apt}" file ppa failed=()
   # The preferences first, so no source is ever in use without the ones that keep it to its packages
   sudo install -m 0644 -t "$apt_dir/preferences.d" "$ROOT_DIR"/system/apt/preferences.d/*
-  # The repositories, each with its signing key in the file. Chrome's package keeps its own file up to date once it is
+  # The repositories, each with its signing key in the file, laid out as add-apt-repository below writes every file
+  # again: the key starts right after "Signed-By:". Otherwise doctor would find them changed. Chrome's package keeps its own file up to date once it is
   # installed, so that one is only written when it is missing.
   for file in "$ROOT_DIR"/system/apt/sources.list.d/*.sources; do
     [ "${file##*/}" = google-chrome.sources ] && [ -e "$apt_dir/sources.list.d/${file##*/}" ] && continue

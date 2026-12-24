@@ -35,8 +35,9 @@ while read -r uri _; do
 done < <(apt_repositories)
 ok "everything a PPA or repository offers ranks below Ubuntu (100), except the packages named for it (500)"
 for file in "$ROOT_DIR"/system/apt/sources.list.d/*.sources; do
-  grep -A1 '^Signed-By:$' "$file" | grep -x ' -----BEGIN PGP PUBLIC KEY BLOCK-----' > /dev/null \
-    || fail "${file##*/} does not hold its own signing key"
+  # On one line, as add-apt-repository writes the file again (see packages.sh)
+  grep -qx 'Signed-By: -----BEGIN PGP PUBLIC KEY BLOCK-----' "$file" \
+    || fail "${file##*/} does not hold its own signing key, starting right after \"Signed-By:\""
 done
 ok "every repository is trusted with the signing key in its own file"
 
