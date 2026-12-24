@@ -1,9 +1,9 @@
 #!/bin/bash
 # Check that every outside source the installer downloads from still works for this Ubuntu release: the PPAs and APT
-# repositories, that they still offer every package in packages/apt.txt, and what everything in scripts/components/
-# downloads (their on_sources), from the snaps and Flathub to Docker Desktop, and that every GNOME extension in
-# gnome/extensions.txt has a version for the release's GNOME Shell. Installs nothing, and needs no root. CI runs it
-# every week.
+# repositories, what everything in scripts/components/ downloads (their on_sources), from the snaps and Flathub to
+# Docker Desktop, and that every GNOME extension in gnome/extensions.txt has a version for the release's GNOME Shell.
+# Installs nothing, and needs no root. CI runs it every week, next to `packages.sh --simulate`, which asks apt itself
+# whether these sources still offer every package in packages/apt.txt.
 
 # No `set -e`: a source that fails must not stop the checks after it
 set -uo pipefail
@@ -13,24 +13,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 source /etc/os-release
 
-apt_index="$(mktemp)"
 signing_key="$(mktemp)"
-trap 'rm -f "$apt_index" "$signing_key"' EXIT
-
-# add_apt_index <URL of a repository component> [architecture]: add the names its packages install or provide
-# to apt_index. Retried like the other checks (CURL_RETRY in lib/downloads.sh), with longer to download, since Ubuntu's
-# universe index is tens of megabytes.
-add_apt_index() {
-  curl -fsSL "${CURL_RETRY[@]}" --max-time 300 "$1/binary-${2:-amd64}/Packages.gz" | gzip -dc | awk '
-    /^Package: / { print $2 }
-    /^Provides: / {
-      sub(/^Provides: /, "")
-      count = split($0, provided, /, */)
-      for (i = 1; i <= count; i++) { sub(/ .*/, "", provided[i]); print provided[i] }
-    }' >> "$apt_index"
-}
-
-in_apt_index() { grep -qxF "$1" "$apt_index"; }
+trap 'rm -f "$signing_key"' EXIT
 
 echo "== PPAs for Ubuntu $VERSION_ID ($VERSION_CODENAME)"
 # The lists packages.sh adds the sources from
@@ -47,33 +31,6 @@ for repository in "${repositories[@]}"; do
   read -r name key_url fingerprints _ uri suite _ <<< "$repository"
   check "$name ($suite)" url_exists "${uri%/}/dists/$suite/Release"
   check "$name signing key, and its fingerprint" download_signing_key "$key_url" "$fingerprints" "$signing_key"
-done
-
-echo "== Package indexes"
-for component in main restricted universe multiverse; do
-  for suite in "$VERSION_CODENAME" "$VERSION_CODENAME-updates"; do
-    check "Ubuntu $suite $component" add_apt_index "http://archive.ubuntu.com/ubuntu/dists/$suite/$component"
-  done
-done
-# Steam is 32-bit only; packages.sh enables that architecture for it
-check "Ubuntu $VERSION_CODENAME multiverse (i386)" add_apt_index \
-  "http://archive.ubuntu.com/ubuntu/dists/$VERSION_CODENAME/multiverse" i386
-for ppa in "${ppas[@]}"; do
-  owner="${ppa%%/*}"
-  name="${ppa#*/}"
-  check "ppa:$ppa" add_apt_index "https://ppa.launchpadcontent.net/$owner/$name/ubuntu/dists/$VERSION_CODENAME/main"
-done
-for repository in "${repositories[@]}"; do
-  read -r name _ _ _ uri suite components _ <<< "$repository"
-  for component in ${components//,/ }; do
-    check "$name $component" add_apt_index "${uri%/}/dists/$suite/$component"
-  done
-done
-
-echo "== APT packages"
-mapfile -t apt_packages < <(read_list apt.txt)
-for package in "${PREREQUISITES[@]}" "${apt_packages[@]}"; do
-  check "$package" in_apt_index "$package"
 done
 
 run_components sources
