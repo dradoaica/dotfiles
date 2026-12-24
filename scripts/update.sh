@@ -13,6 +13,8 @@ start_log update
 
 step APT upgrade_apt
 run_components update
+# gnome-extensions-cli, which the next step uses
+step pipx pipx upgrade-all
 step "GNOME extensions" bash "$SCRIPT_DIR/gnome.sh" update
 step Cleanup bash "$SCRIPT_DIR/cleanup.sh"
 # Report what an update changed that it should not have, such as a dotfile replaced with a regular file, and the

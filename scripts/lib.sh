@@ -42,8 +42,7 @@ COMPONENTS=(
   rust node homebrew jetbrains-toolbox
   docker-desktop docker-credentials kubernetes
   clamav udev
-  openlogi github-debs wayland-scroll-factor craft-apps idplug
-  pipx
+  replaced-apps github-debs wayland-scroll-factor idplug
 )
 COMPONENT_ACTIONS=(install update sources doctor tracked)
 
