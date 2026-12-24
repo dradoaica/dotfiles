@@ -6,6 +6,9 @@ inside. Claude Code reads this file too, through [`CLAUDE.md`](CLAUDE.md).
 
 ## Where a Change Goes
 
+Make the smallest change that fully solves the problem. Before adding a script, option or helper, check whether an
+existing one can do it, and remove what the change makes unnecessary.
+
 - **An app** goes in its list in [`packages/`](packages). A tool that needs more than a list entry gets a component
   in [`scripts/components/`](scripts/components): copy one, and read the comment above `COMPONENTS` in
   [`scripts/lib.sh`](scripts/lib.sh) for what it can define.
