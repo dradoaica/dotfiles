@@ -63,7 +63,8 @@ kubeconfig_private() { [ ! -e "$HOME/.kube/config" ] || [ "$(stat -c '%a' "$HOME
 
 on_doctor() {
   check "MicroK8s does not start at boot" not_started_at_boot
-  check "kubectl can reach MicroK8s (microk8s context in ~/.kube/config)" kubeconfig_has_microk8s
+  # shellcheck disable=SC2088 # the ~ is part of the message
+  check "MicroK8s is one of the clusters in ~/.kube/config" kubeconfig_has_microk8s
   # shellcheck disable=SC2088 # the ~ is part of the message
   check "~/.kube/config is readable only by you" kubeconfig_private
 }
