@@ -33,6 +33,11 @@ jobs:
       - name: Install Multipass
         run: |
           sudo snap install multipass
-          timeout 120 bash -c 'until multipass list > /dev/null 2>&1; do sleep 2; done'
+          # Multipass first answers only administrators, by their group, which the runner's user may not be in
+          socket=/var/snap/multipass/common/multipass_socket
+          timeout 120 bash -c "until sudo test -S $socket; do sleep 2; done"
+          sudo chmod a+rw "$socket"
+          # Once more at the end, to show the error when it does not answer
+          timeout 120 bash -c 'until multipass list > /dev/null 2>&1; do sleep 2; done' || timeout 20 multipass list
       - name: Install everything in a new virtual machine
         run: bash scripts/test-install.sh
