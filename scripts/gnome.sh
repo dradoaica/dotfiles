@@ -90,13 +90,15 @@ dump() {
     mv "$file.new" "$file"
   done
   # Only the enabled extensions and the apps pinned to the panel from /org/gnome/shell/, not the whole tree
-  local key value
-  echo '[/]' > "$DCONF_DIR/shell.dconf"
+  # Read first, so a failure cannot empty the saved file
+  local key value shell_settings='[/]'
   for key in enabled-extensions favorite-apps; do
     # Empty if it was never changed from its default, and `dconf load` rejects a key without a value
-    value="$(dconf read "/org/gnome/shell/$key")"
-    [ -z "$value" ] || echo "$key=$value" >> "$DCONF_DIR/shell.dconf"
+    value="$(dconf read "/org/gnome/shell/$key")" \
+      || error "Could not read /org/gnome/shell/$key; kept gnome/dconf/shell.dconf" || return
+    [ -z "$value" ] || shell_settings+=$'\n'"$key=$value"
   done
+  echo "$shell_settings" > "$DCONF_DIR/shell.dconf"
   echo "Saved GNOME settings to $DCONF_DIR"
   # Only the enabled ones: an extension that is installed but turned off is not part of the setup, and
   # `make doctor` expects every listed extension to be enabled. Read first, so a failure cannot empty the list.

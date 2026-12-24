@@ -142,3 +142,18 @@ done
 leftovers="$(find "$GNOME_TEST_DIR/repo/gnome/dconf" -name '*.new')"
 [ -z "$leftovers" ] || fail "a failed save left files behind: $leftovers"
 ok "saving stops when it fails, keeping the saved files as they were"
+
+# dconf fails to read a key, after the folders were saved
+# shellcheck disable=SC2016 # for the stand-in
+printf '#!/bin/sh\n[ "$1" != read ] || exit 1\nexec %s "$@"\n' "$(command -v dconf)" > "$GNOME_TEST_DIR/bin/dconf"
+chmod +x "$GNOME_TEST_DIR/bin/dconf"
+hash -r
+if output="$(GNOME_PRIMARY_MONITOR=TST-123 bash "$GNOME_SH" dump 2>&1)"; then
+  fail "saving went on though the enabled extensions could not be read"
+fi
+rm "$GNOME_TEST_DIR/bin/dconf"
+hash -r
+grep -q "kept gnome/dconf/shell.dconf" <<< "$output" || fail "the failure does not say what was kept: $output"
+diff "$GNOME_TEST_DIR/repo/gnome/dconf/shell.dconf" "$ROOT_DIR/gnome/dconf/shell.dconf" \
+  || fail "a failed save changed shell.dconf"
+ok "saving keeps the enabled extensions and pinned apps when they cannot be read"
