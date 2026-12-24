@@ -18,8 +18,18 @@ source "$SCRIPT_DIR/lib.sh"
 
 VM=dotfiles-install-test
 # Steps that cannot work without someone at the machine: GnuPG asks for the new key's passphrase in a dialog, and
-# doctor, which update.sh runs last, also misses the GitHub login, commit signing and a GNOME session
+# doctor, which update.sh runs last, fails the checks below
 EXPECTED_FAILURES=("Docker credentials" Doctor)
+# Those of doctor that need that key, a GitHub login, commit signing, a GNOME session or apps that were opened once
+EXPECTED_CHECKS=(
+  "GitHub CLI is logged in"
+  "Git signs commits and tags with an SSH key"
+  "the GPG key Docker Desktop stores credentials with has a passphrase"
+  "the GPG key Docker Desktop stores credentials with never expires"
+  "every extension in gnome/extensions.txt is enabled"
+  "the GNOME extensions and settings are the ones saved in gnome/"
+  "the app settings are the ones saved in app-settings/"
+)
 
 keep=false
 case "${1:-}" in
@@ -118,6 +128,9 @@ for run in "${RUNS[@]}"; do
   done
   check "$run.sh ran to the end" grep -E '^(Done\.|Done, but these steps failed)' "$work/$run.log"
 done
+while read -r name; do
+  check "update.sh: $name" error "doctor failed it; see its output above"
+done < <(sed -n 's/^FAIL  //p' "$work/update.log" | grep -vxF "$(printf '%s\n' "${EXPECTED_CHECKS[@]}")")
 check "every dotfile is linked" in_vm 'cd ~/Projects/dotfiles && bash scripts/link.sh --check'
 check "every package in packages/apt.txt is installed" in_vm 'cd ~/Projects/dotfiles && . scripts/lib.sh
   status=0
