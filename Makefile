@@ -22,7 +22,7 @@ packages: ## Add the repositories and install the packages
 link: ## Symlink the dotfiles in home/ into ~ (backs up replaced files)
 	bash scripts/link.sh
 
-unlink: ## Remove the symlinks (the files stay in the repository)
+unlink: ## Remove the symlinks, putting back the files they replaced
 	bash scripts/link.sh --unlink
 
 link-status: ## Report dotfiles that are not linked (make doctor checks this and everything else)

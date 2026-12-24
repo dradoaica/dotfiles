@@ -2,8 +2,8 @@
 # Test link.sh, and the shells the linked files set up, in an empty home directory: linking backs up the files it
 # replaces and changes nothing the second time, a link to a file no longer in the repository is reported and removed,
 # interactive and login shells start, new terminals keep a history longer than Ubuntu's 2,000 lines, and unlinking
-# removes the links. Each shell starts with an empty environment, as a fresh login would, so nothing of the machine it
-# runs on is read or changed. Needs stow; CI runs it, and so does `make test`.
+# removes the links and puts back the files they replaced. Each shell starts with an empty environment, as a fresh login
+# would, so nothing of the machine it runs on is read or changed. Needs stow; CI runs it, and so does `make test`.
 
 # The $... in single quotes are for the shells this test starts
 # shellcheck disable=SC2016
@@ -25,6 +25,7 @@ fresh() { env -i HOME="$HOME" PATH=/usr/local/bin:/usr/bin:/bin TERM=xterm-256co
 
 echo "== Link"
 cp /etc/skel/.bashrc /etc/skel/.profile "$HOME/"
+echo "# mine" >> "$HOME/.bashrc"
 bash "$LINK_SH" > /dev/null
 bash "$LINK_SH" --check > /dev/null || fail "a file is not linked after linking"
 ok "every file is linked"
@@ -68,3 +69,11 @@ bash "$LINK_SH" --unlink > /dev/null
 ! bash "$LINK_SH" --check > /dev/null 2>&1 || fail "the files are still linked after unlinking"
 [ ! -e "$HOME/.config/git/config" ] || fail "the Git config is still linked after unlinking"
 ok "unlinking removes the links"
+{ [ ! -L "$HOME/.bashrc" ] && [ "$(tail -1 "$HOME/.bashrc")" = "# mine" ]; } \
+  || fail "the .bashrc that was replaced was not put back"
+ok "unlinking puts back the files that were replaced"
+bash "$LINK_SH" > /dev/null
+rm -r "$HOME/.dotfiles-backup"
+bash "$LINK_SH" --unlink > /dev/null
+cmp -s /etc/skel/.bashrc "$HOME/.bashrc" || fail "without a backup, Ubuntu's .bashrc was not put back"
+ok "without a backup, unlinking puts back Ubuntu's own .bashrc"

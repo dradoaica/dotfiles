@@ -68,6 +68,8 @@ Stow only knows the files that are in the repository, so it cannot remove a link
 link.sh looks for those itself: links in `~` whose target is under `home/` in the repository and does not exist.
 `make link` removes them, and `make link-status` and `make doctor` report them.
 
+`make unlink` puts back the newest backup of each file it unlinks, or Ubuntu's own from `/etc/skel` when there is none.
+
 ## When a Step Fails
 
 1. **Read the end of the output.** `Done, but these steps failed: ...` names them, and the line after it the log with

@@ -3,7 +3,7 @@
 # Usage: link.sh [--check | --unlink] [package...]   (default: every package in home/)
 #   (no option)  link the packages; existing files are moved to ~/.dotfiles-backup/<timestamp>/ first
 #   --check      report files that are not linked yet, without changing anything
-#   --unlink     remove the links (the files stay in the repository)
+#   --unlink     remove the links (the files stay in the repository), and put back the files they replaced
 
 set -euo pipefail
 
@@ -57,6 +57,21 @@ stale_links() {
     -o -type l -lname "*${PACKAGES_DIR#"$HOME"/}/*" -xtype l -print
 }
 
+# restore_replaced <relative path>: once its link is gone, put back the file it replaced: the newest backup of it, or
+# else the one Ubuntu gives a new user, so unlinking does not leave a shell without a .bashrc. The backup is kept.
+restore_replaced() {
+  local target="$HOME/$1" candidate source=""
+  [ ! -e "$target" ] && [ ! -L "$target" ] || return 0
+  # In order of time, by the names of the backup folders. A link is a leftover of an earlier clone, not a file.
+  for candidate in "/etc/skel/$1" "$HOME/.dotfiles-backup"/*/"$1"; do
+    [ ! -f "$candidate" ] || [ -L "$candidate" ] || source="$candidate"
+  done
+  [ -n "$source" ] || return 0
+  mkdir -p "$(dirname "$target")"
+  cp -p "$source" "$target"
+  echo "Put back ~/$1 from $source"
+}
+
 backed_up=false
 problems=0
 while read -r link; do
@@ -92,6 +107,9 @@ for package in "${packages[@]}"; do
       ;;
     unlink)
       stow --no-folding --dir "$PACKAGES_DIR" --target "$HOME" --delete "$package"
+      while IFS=$'\t' read -r _ relative; do
+        restore_replaced "$relative"
+      done < <(package_files "$package")
       echo "Unlinked $package"
       ;;
     check)
