@@ -37,9 +37,10 @@ apt_sources() {
   sudo dpkg --add-architecture i386
 
   # Keep each PPA and repository to the packages listed for it, so it cannot replace a package from Ubuntu's archive.
-  # Written first, so none is ever in use without them.
-  ppa_preferences | sudo install -m 0644 /dev/stdin /etc/apt/preferences.d/dotfiles-ppas
-  repository_preferences | sudo install -m 0644 /dev/stdin /etc/apt/preferences.d/dotfiles-repositories
+  # Written first, so none is ever in use without them. With tee, since the `install` of Ubuntu 26.04 (uutils) cannot
+  # replace a file that is already there with what is piped into it.
+  ppa_preferences | sudo tee /etc/apt/preferences.d/dotfiles-ppas > /dev/null
+  repository_preferences | sudo tee /etc/apt/preferences.d/dotfiles-repositories > /dev/null
 
   # One that cannot be added, such as when its vendor changed the signing key, does not keep out the ones after it
   local ppas ppa repositories repository failed=()

@@ -13,7 +13,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/tests/support/lib.sh"
 TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
-mkdir -p "$TEST_DIR/bin" "$TEST_DIR/sources" "$TEST_DIR/keyrings"
+mkdir -p "$TEST_DIR/bin" "$TEST_DIR/sources" "$TEST_DIR/keyrings" "$TEST_DIR/preferences"
 export TEST_DIR CALLS="$TEST_DIR/calls"
 export APT_SOURCES_DIR="$TEST_DIR/sources"
 # shellcheck source=scripts/lib.sh
@@ -41,13 +41,20 @@ case "$name" in
       *) exit 22 ;;
     esac
     ;;
-  # What it runs as root on the test folder can run as the user. Anything else is only recorded, after reading what is
-  # piped into it; adding a PPA named "broken" fails.
+  # What it runs as root on the test folder can run as the user, and what writes the APT preferences runs on a folder in
+  # it. Anything else is only recorded; adding a PPA named "broken" fails.
   sudo)
     case "$*" in
       *"$TEST_DIR"*) exec "$@" ;;
       *add-apt-repository*broken*) exit 1 ;;
-      *" /dev/stdin "*) cat > /dev/null ;;
+      *" /etc/apt/preferences.d/"*)
+        for last in "$@"; do :; done
+        file="$TEST_DIR/preferences/${last##*/}"
+        case "$*" in
+          tee*) exec tee "$file" ;;
+          *) exec install -m 0644 /dev/stdin "$file" ;;
+        esac
+        ;;
     esac
     ;;
   # Lists the keys of the file: two primary keys, the first with a subkey, for two.key, and otherwise one. To dearmor,
@@ -173,7 +180,19 @@ fi
 grep -q "Could not add: ppa:broken/ppa changed;" <<< "$output" || fail "the failure does not name both: $output"
 ok "packages.sh adds the other sources when one cannot be added, and names the ones that failed"
 for list in ppas repositories; do
-  grep -q "^sudo install .*/etc/apt/preferences.d/dotfiles-$list$" <<< "$(sed '/add-apt-repository/,$d' "$CALLS")" \
+  grep -q "^sudo .* */etc/apt/preferences.d/dotfiles-$list$" <<< "$(sed '/add-apt-repository/,$d' "$CALLS")" \
     || fail "the preferences for $list.txt were not written before the first source: $(cat "$CALLS")"
 done
 ok "the preferences that keep the sources to their packages are written before any source is added"
+
+echo "== Running it again"
+# The preferences are there from the first run by now, and the lists no longer have a source that fails
+echo "ppa:working/ppa tool another" > "$TEST_DIR/repo/packages/ppas.txt"
+sed -i '/^changed /d; s/ tool$/ tool another/' "$TEST_DIR/repo/packages/repositories.txt"
+output="$(HOME="$TEST_DIR/home" XDG_STATE_HOME="$TEST_DIR/state" DOTFILES_LOG="" DOTFILES_ANY_RELEASE=1 \
+  bash "$TEST_DIR/repo/scripts/packages.sh" --simulate 2>&1)" || fail "packages.sh failed the second time: $output"
+for list in ppas repositories; do
+  grep -qx "Package: tool another" "$TEST_DIR/preferences/dotfiles-$list" \
+    || fail "the preferences for $list.txt were not replaced: $(cat "$TEST_DIR/preferences/dotfiles-$list")"
+done
+ok "running packages.sh again succeeds, and replaces the preferences with what the lists say now"
