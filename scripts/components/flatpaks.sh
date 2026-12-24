@@ -12,8 +12,9 @@ FLATHUB=https://flathub.org/repo/flathub.flatpakrepo
 
 on_install() {
   sudo flatpak remote-add --if-not-exists flathub "$FLATHUB"
-  sudo flatpak update -y
+  # Before the update, so one that fails does not keep the missing apps from being installed
   install_each flatpak.txt sudo flatpak install -y flathub
+  sudo flatpak update -y
 }
 
 on_update() {

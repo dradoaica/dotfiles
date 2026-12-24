@@ -1,6 +1,6 @@
 #!/bin/bash
 # The snaps in packages/snap.txt, each line a snap followed by any `snap install` options. Snaps refresh on their
-# own; installing and updating refresh them first anyway, so everything is current when the scripts finish.
+# own; installing and updating refresh them anyway, so everything is current when the scripts finish.
 # shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="Snaps"
 
@@ -9,8 +9,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 on_install() {
-  sudo snap refresh
+  # Before the refresh, so one that fails does not keep the missing snaps from being installed
   install_each snap.txt sudo snap install
+  sudo snap refresh
 }
 
 on_update() {
