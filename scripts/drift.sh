@@ -27,20 +27,20 @@ apt_installed() {
   comm -23 <(echo "$manual") <(echo "$ubuntu") | sed 's/^/apt:/'
 }
 
-# Print "<manager>:<name>" for everything installed that drift can compare
+# Print "<manager>:<name>" for everything installed that drift can compare. Each failure is returned by hand, since
+# `set -e` does not apply where this is called: one that went unnoticed would leave out all that manager installed.
 installed() {
   apt_installed || return
   if command -v snap > /dev/null; then
-    snap list | awk 'NR > 1 { print "snap:" $1 }'
+    snap list | awk 'NR > 1 { print "snap:" $1 }' || return
   fi
   if command -v flatpak > /dev/null; then
-    flatpak list --app --columns=application | sed 's/^/flatpak:/'
+    flatpak list --app --columns=application | sed 's/^/flatpak:/' || return
   fi
   if load_homebrew; then
     {
-      brew leaves --installed-on-request
-      brew list --cask
-    } | sed 's/^/brew:/'
+      brew leaves --installed-on-request && brew list --cask
+    } | sed 's/^/brew:/' || return
   fi
 }
 
@@ -48,7 +48,8 @@ ignored='^('"$(read_list ignore.txt | paste -sd'|')"')$'
 # Read first: in the comparison below, a failure would go unnoticed, and everything Ubuntu installed itself would be
 # reported
 installed_now="$(installed | sort -u)" || die "Could not list what is installed; see the error above"
-mapfile -t untracked < <(comm -23 <(echo "$installed_now") <(tracked | sort -u) | grep -vE "$ignored" || true)
+tracked_now="$(tracked | sort -u)" || die "Could not list what is in packages/; see the error above"
+mapfile -t untracked < <(comm -23 <(echo "$installed_now") <(echo "$tracked_now") | grep -vE "$ignored" || true)
 
 if [ "${#untracked[@]}" -eq 0 ]; then
   echo "Everything installed is listed in packages/"
