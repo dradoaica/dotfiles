@@ -36,7 +36,7 @@ install_latest() {
   local asset version installed
   asset="$(release_asset "$1" "$3")"
   version="$(jq -r '.version' <<< "$asset")"
-  installed="$(dpkg-query -W -f='${Version}' "$2" 2> /dev/null || true)"
+  installed="$(deb_version "$2")"
   if [ -n "$installed" ] && ! dpkg --compare-versions "$installed" lt "$version"; then
     echo "$2 is up to date ($installed)"
     return 0

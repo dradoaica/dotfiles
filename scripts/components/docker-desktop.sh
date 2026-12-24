@@ -44,7 +44,7 @@ latest_build() {
 # Print the installed build, which the package version ends in (e.g. 4.89.0-238018), or nothing
 installed_build() {
   local version
-  version="$(dpkg-query -W -f='${Version}' docker-desktop 2> /dev/null)" || return 0
+  version="$(deb_version docker-desktop)"
   echo "${version##*-}"
 }
 
@@ -112,6 +112,8 @@ not_started_at_login() { [ "$(systemctl --user is-enabled docker-desktop 2> /dev
 settings_applied() { jq -e '.OpenUIOnStartupDisabled == true and .AutoStart == false' "$SETTINGS"; }
 
 on_doctor() {
+  # On its own: the checks below look at settings, which stay when it is removed
+  check "Docker Desktop is installed" deb_installed docker-desktop
   check "docker uses Docker Desktop (desktop-linux context)" context_is_desktop
   check "Docker Desktop does not start at login" not_started_at_login
   check "Docker Desktop starts in the tray, without the Dashboard, and not at login" settings_applied

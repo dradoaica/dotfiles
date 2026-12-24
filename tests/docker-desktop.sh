@@ -39,7 +39,14 @@ case "$name" in
     esac
     if [ -n "$out" ]; then printf '%s' "$body" > "$out"; else printf '%s\n' "$body"; fi
     ;;
-  dpkg-query) [ -f "$STATE/installed" ] && cat "$STATE/installed" || exit 1 ;;
+  # A package that was removed but not purged still has a version
+  dpkg-query)
+    [ -f "$STATE/installed" ] || exit 1
+    case "$*" in
+      *Status*) if [ -f "$STATE/removed" ]; then echo "deinstall ok config-files"; else echo "install ok installed"; fi ;;
+      *) cat "$STATE/installed" ;;
+    esac
+    ;;
 esac
 EOF
 chmod +x "$TEST_DIR/bin/stand-in"
@@ -139,3 +146,16 @@ grep -qx "systemctl --user disable docker-desktop" "$CALLS" || fail "Docker Desk
 jq -e '.AutoStart == false and .OpenUIOnStartupDisabled == true' "$HOME/.docker/desktop/settings-store.json" \
   > /dev/null || fail "Docker Desktop's settings were not changed"
 ok "RELEASE_MIN_AGE_DAYS=0 installs the newest build, and the install sets up docker and the login settings"
+
+echo "== Removed, with its settings still there"
+installed 300
+run doctor
+grep -qx "ok    Docker Desktop is installed" <<< "$output" || fail "doctor does not see Docker Desktop: $output"
+touch "$STATE/removed"
+run doctor
+{ [ "$status" -ne 0 ] && grep -qx "FAIL  Docker Desktop is installed" <<< "$output"; } \
+  || fail "doctor did not notice that Docker Desktop was removed: $output"
+ok "doctor notices when Docker Desktop was removed"
+run install
+{ [ "$status" -eq 0 ] && apt_installed; } || fail "Docker Desktop was not installed again after it was removed: $output"
+ok "installing again brings it back, though dpkg still knows the version that was removed"

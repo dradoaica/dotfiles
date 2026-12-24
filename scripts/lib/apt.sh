@@ -22,6 +22,9 @@ upgrade_apt() {
 # deb_installed <package>: succeed when an APT package is installed
 deb_installed() { [ "$(dpkg-query -W -f='${Status}' "$1" 2> /dev/null)" = "install ok installed" ]; }
 deb_not_installed() { ! deb_installed "$1"; }
+# deb_version <package>: print the version installed, or nothing. dpkg still knows the version of a package that was
+# removed but not purged, which must not pass for one that is up to date.
+deb_version() { ! deb_installed "$1" || dpkg-query -W -f='${Version}' "$1"; }
 
 # prefer_only <release selector> <packages>: print the APT preferences that keep a source to its own packages.
 # Everything it offers gets priority 100, below the 500 of Ubuntu's archive: it can still be installed when nothing else

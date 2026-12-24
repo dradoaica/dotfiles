@@ -24,7 +24,7 @@ FIREFOX_POLICIES=/etc/firefox/policies/policies.json
 
 install_pinned() {
   local installed
-  installed="$(dpkg-query -W -f='${Version}' idplugclassic 2> /dev/null || true)"
+  installed="$(deb_version idplugclassic)"
   if [ -n "$installed" ] && ! dpkg --compare-versions "$installed" lt "$VERSION"; then
     echo "IDplug Classic is up to date ($installed)"
   else
