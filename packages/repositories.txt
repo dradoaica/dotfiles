@@ -1,8 +1,16 @@
 # APT repositories with their own signing key, added by scripts/packages.sh and checked by scripts/check-sources.sh.
-# <name> <signing key URL> <keyring file> <URI> <suite> <components...>, where {codename} stands for the code name
-# of the Ubuntu release. A keyring file ending in .gpg must be a binary keyring, so an armored key is dearmored for it.
+# <name> <signing key URL> <fingerprints> <keyring file> <URI> <suite> <components> <packages wanted from it...>
+#
+# - {codename} stands for the code name of the Ubuntu release.
+# - The fingerprints are those of every primary key in the file at the URL, separated by commas: a file with any other
+#   key is refused. When a vendor changes its key, compare the new one with what the vendor publishes before changing it
+#   here. `gpg --show-keys <file>` prints them.
+# - A keyring file ending in .gpg must be a binary keyring, so an armored key is dearmored for it.
+# - The components are separated by commas.
+# - The packages (names or patterns, as in APT preferences) are the only ones APT prefers the repository for: anything
+#   else it offers ranks below Ubuntu's archive, so it cannot replace a package that Ubuntu provides.
 
-docker https://download.docker.com/linux/ubuntu/gpg /etc/apt/keyrings/docker.asc https://download.docker.com/linux/ubuntu {codename} stable
-github-cli https://cli.github.com/packages/githubcli-archive-keyring.gpg /etc/apt/keyrings/githubcli-archive-keyring.gpg https://cli.github.com/packages stable main
+docker https://download.docker.com/linux/ubuntu/gpg 9DC858229FC7DD38854AE2D88D81803C0EBFCD88 /etc/apt/keyrings/docker.asc https://download.docker.com/linux/ubuntu {codename} stable docker-ce-cli
+github-cli https://cli.github.com/packages/githubcli-archive-keyring.gpg 2C6106201985B60E6C7AC87323F3D4EA75716059,7F38BBB59D064DBCB3D84D725612B36462313325 /etc/apt/keyrings/githubcli-archive-keyring.gpg https://cli.github.com/packages stable main gh
 # Written as the same .sources file and keyring the Chrome package keeps up to date
-google-chrome https://dl.google.com/linux/linux_signing_key.pub /usr/share/keyrings/google-chrome.gpg https://dl.google.com/linux/chrome-stable/deb/ stable main
+google-chrome https://dl.google.com/linux/linux_signing_key.pub EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 /usr/share/keyrings/google-chrome.gpg https://dl.google.com/linux/chrome-stable/deb/ stable main google-chrome-stable

@@ -24,9 +24,11 @@ commits_signed() {
     return 1
   fi
 }
-# The preferences that keep each PPA to the packages listed for it in packages/ppas.txt
-ppas_pinned() {
-  ppa_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-ppas || error "write them with: make packages" || return
+# The preferences that keep each PPA and repository to the packages listed for it in packages/
+sources_pinned() {
+  { ppa_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-ppas \
+    && repository_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-repositories; } \
+    || error "write them with: make packages" || return
 }
 # Every PPA and repository in packages/ is one apt reads. A release upgrade disables them, and their packages then stay
 # installed but stop getting updates, without an error.
@@ -39,7 +41,7 @@ sources_enabled() {
     grep -qF " https://ppa.launchpadcontent.net/${ppa#ppa:}/ubuntu $codename/" <<< "$policy" \
       || error "not enabled: $ppa" || status=1
   done < <(read_list ppas.txt)
-  while read -r name _ _ uri suite _; do
+  while read -r name _ _ _ uri suite _; do
     grep -qF " ${uri%/} ${suite//"{codename}"/$codename}/" <<< "$policy" \
       || error "not enabled: $name ($uri)" || status=1
   done < <(read_list repositories.txt)
@@ -70,7 +72,7 @@ check "commits to this repository are checked for secrets first (gitleaks pre-co
 echo "== Packages"
 check "every package in packages/apt.txt is installed" all_installed apt.txt apt_installed
 check "every PPA and repository in packages/ is enabled, so their packages get updates" sources_enabled
-check "the PPAs can only replace the packages listed for them in packages/ppas.txt" ppas_pinned
+check "the PPAs and repositories can only replace the packages listed for them in packages/" sources_pinned
 
 run_components doctor
 

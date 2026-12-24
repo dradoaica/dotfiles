@@ -52,8 +52,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install curl and jq
-        run: apt-get update && apt-get install -y ca-certificates curl jq
+      - name: Install curl, GnuPG and jq
+        run: apt-get update && apt-get install -y ca-certificates curl gpg jq
       - name: Check the PPAs, repositories, downloads, GitHub releases and packages the installer uses
         run: bash scripts/check-sources.sh
         env:

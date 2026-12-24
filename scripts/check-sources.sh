@@ -14,7 +14,8 @@ source "$SCRIPT_DIR/lib.sh"
 source /etc/os-release
 
 apt_index="$(mktemp)"
-trap 'rm -f "$apt_index"' EXIT
+signing_key="$(mktemp)"
+trap 'rm -f "$apt_index" "$signing_key"' EXIT
 
 # add_apt_index <URL of a repository component> [architecture]: add the names its packages install or provide
 # to apt_index. Retried like the other checks (CURL_RETRY in lib/downloads.sh), with longer to download, since Ubuntu's
@@ -43,9 +44,9 @@ done
 
 echo "== APT repositories"
 for repository in "${repositories[@]}"; do
-  read -r name key_url _ uri suite _ <<< "$repository"
+  read -r name key_url fingerprints _ uri suite _ <<< "$repository"
   check "$name ($suite)" url_exists "${uri%/}/dists/$suite/Release"
-  check "$name signing key" url_exists "$key_url"
+  check "$name signing key, and its fingerprint" download_signing_key "$key_url" "$fingerprints" "$signing_key"
 done
 
 echo "== Package indexes"
@@ -63,8 +64,8 @@ for ppa in "${ppas[@]}"; do
   check "ppa:$ppa" add_apt_index "https://ppa.launchpadcontent.net/$owner/$name/ubuntu/dists/$VERSION_CODENAME/main"
 done
 for repository in "${repositories[@]}"; do
-  read -r name _ _ uri suite components <<< "$repository"
-  for component in $components; do
+  read -r name _ _ _ uri suite components _ <<< "$repository"
+  for component in ${components//,/ }; do
     check "$name $component" add_apt_index "${uri%/}/dists/$suite/$component"
   done
 done

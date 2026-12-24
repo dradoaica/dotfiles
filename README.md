@@ -25,7 +25,8 @@ development workstation, and for keeping it that way.
   `sudo` where it needs it. It runs a full `apt-get upgrade`, and takes a while.
 - Adds third-party APT sources: the PPAs in [`packages/ppas.txt`](packages/ppas.txt), each kept to the packages listed
   next to it so it cannot replace one of Ubuntu's, and the repositories in
-  [`packages/repositories.txt`](packages/repositories.txt), each trusted with its own signing key.
+  [`packages/repositories.txt`](packages/repositories.txt), kept to their packages the same way, each trusted with its
+  own signing key, which must have the fingerprint listed there.
 - Installs apps from downloads outside Ubuntu and the PPAs (GitHub releases, Docker Desktop, JetBrains Toolbox, nvm
   and the Homebrew installer) only once they are **7 days old** (`RELEASE_MIN_AGE_DAYS` in
   [`scripts/lib.sh`](scripts/lib.sh) says why, and how to change it), each checked against a SHA-256 or fetched at a
