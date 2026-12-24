@@ -10,11 +10,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib.sh
 source "$SCRIPT_DIR/lib.sh"
 
-# None at the moment. Add each as a dated block that does nothing on a machine without what it removes, e.g.:
-#
-#   # <date>: <what replaced it>, so <what> is no longer installed
-#   if deb_installed <package>; then
-#     apt_get purge -y <package>
-#   fi
+# Add each as a dated block that does nothing on a machine without what it removes, like this one.
 
-echo "Nothing left over from earlier versions"
+# 2026-12-24: ClamTk scans without the ClamAV daemon, so the daemon, which was only installed to be turned off, is not
+# installed any more. Cleanup then removes what only it needed.
+if deb_installed clamav-daemon; then
+  apt_get purge -y clamav-daemon
+fi
