@@ -5,4 +5,32 @@
 
 set -euo pipefail
 
+# The ruleset on GitHub refuses unsigned commits on main ("Protect main", see the README), but only after everything
+# else has run, and `git push --dry-run` does not report it. This only looks for a signature; GitHub verifies it.
+# Git gives the remote's name as $1, and a line on stdin for each branch or tag pushed.
+unsigned=()
+while read -r _ local_id remote_ref remote_id; do
+  [ "$remote_ref" = refs/heads/main ] || continue
+  # An ID of all zeros: main is being deleted (the local one), or is not on the remote yet (the remote one)
+  [[ "$local_id" =~ [^0] ]] || continue
+  range=("$local_id" --not "--remotes=$1")
+  if [[ "$remote_id" =~ [^0] ]] && git cat-file -e "$remote_id" 2> /dev/null; then
+    range+=("$remote_id")
+  fi
+  commits="$(git rev-list "${range[@]}")"
+  for commit in $commits; do
+    header="$(git cat-file commit "$commit" | sed '/^$/q')"
+    grep -q '^gpgsig' <<< "$header" || unsigned+=("$(git log -1 --format='%h %s' "$commit")")
+  done
+done
+if [ "${#unsigned[@]}" -gt 0 ]; then
+  {
+    echo "These commits are not signed, and GitHub refuses unsigned commits on main:"
+    printf '  %s\n' "${unsigned[@]}"
+    echo "Set up signing with \`make signing\` if \`make doctor\` says it is not, then sign them with:"
+    echo "  git rebase --force-rebase --gpg-sign $1/main"
+  } >&2
+  exit 1
+fi
+
 make --no-print-directory lint test

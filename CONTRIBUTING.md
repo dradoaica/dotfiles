@@ -58,4 +58,5 @@ or `FAIL` with what it found, and stops.
 
 - The subject says what changed, in the imperative, in at most 72 characters.
 - The body says why: what was wrong, and how this fixes it.
+- Commits to `main` are signed (`make signing`); the pre-push hook and GitHub refuse the others.
 - Saved settings: name what changed, e.g. "Save settings: Dash to Panel on the left, G305 at 1600 DPI".

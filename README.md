@@ -40,7 +40,7 @@ development workstation, and for keeping it that way.
   the ones in [`app-settings/`](app-settings).
 - Removes LibreOffice (the Craft apps replace it) and Solaar (OpenLogi does not work alongside it).
 - Enables the Git hooks in [`.githooks/`](.githooks): gitleaks checks each commit for secrets, and `make lint test`
-  runs before each push.
+  runs before each push, which also refuses unsigned commits to `main`.
 
 It runs in steps. A step that fails does not stop the others: the failed ones are listed at the end, so you can fix
 them and run it again, which is safe. The whole output is saved in `~/.local/state/dotfiles/`. Each script starts with
@@ -192,8 +192,9 @@ Two workflows run in an Ubuntu 26.04 container:
   an outage of an outside server cannot fail a push that changed something else, and the weekly run catches a source
   that broke while nothing here changed.
 
-The pre-push hook runs `make lint test` too, since `main` is pushed to directly. How the tests keep away from your own
-settings is in [CONTRIBUTING.md](CONTRIBUTING.md#tests). Dependabot keeps the pinned GitHub Actions up to date.
+The pre-push hook runs `make lint test` too, since `main` is pushed to directly, and refuses unsigned commits to
+`main` before GitHub does. How the tests keep away from your own settings is in
+[CONTRIBUTING.md](CONTRIBUTING.md#tests). Dependabot keeps the pinned GitHub Actions up to date.
 
 `main` is what [`bootstrap.sh`](scripts/bootstrap.sh) installs from, so a ruleset on GitHub ("Protect main", under
 **Settings > Rules**) refuses commits that are not signed (see [Commit Signing](#commit-signing)), force pushes, and
