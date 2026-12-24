@@ -31,11 +31,14 @@ development workstation, and for keeping it that way.
   and the Homebrew installer) only once they are **7 days old** (`RELEASE_MIN_AGE_DAYS` in
   [`scripts/lib.sh`](scripts/lib.sh) says why, and how to change it), each checked against a SHA-256 or fetched at a
   fixed commit. IDplug Classic is pinned to one file by its SHA-256.
-- Does **not** hold back what the package managers install: the packages from Ubuntu's archive and the PPAs, the
-  snaps, the Flatpak apps, and Homebrew's formulae and casks (Claude Code, gitleaks, Helm, K9s...) are installed and
-  updated as their stores publish them, signed or checked by each store's own means.
+- Does **not** hold back what the package managers install: the packages from Ubuntu's archive, the PPAs and the
+  repositories, the snaps, the Flatpak apps, Homebrew's formulae and casks (Claude Code, gitleaks, Helm, K9s...), Node
+  itself (from nvm), the Rust toolchain (from rustup), gnome-extensions-cli (from PyPI), and the GNOME and VS Code
+  extensions are installed and updated as their stores publish them, signed or checked by each store's own means.
 - Replaces `~/.bashrc`, `~/.profile`, the Git config and the other files under [`home/`](home) with symlinks into this
-  repository, moving the files it replaces to `~/.dotfiles-backup/<timestamp>/`.
+  repository, moving the files it replaces to `~/.dotfiles-backup/<timestamp>/`. **The Git config holds the author's
+  name and email**: if you are not them, put yours in [`home/git/.config/git/config`](home/git/.config/git/config)
+  first, or your commits will carry theirs.
 - Overwrites your GNOME settings and extensions with the ones saved in [`gnome/`](gnome), and some app settings with
   the ones in [`app-settings/`](app-settings).
 - Removes LibreOffice (the Craft apps replace it) and Solaar (OpenLogi does not work alongside it).

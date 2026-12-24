@@ -47,6 +47,8 @@ restore_file() {
 }
 
 # --- OpenLogi: the Logitech button bindings, DPI and gestures, copied in and out ------------------------------------
+# The file names each device and receiver by its ID. They are published with it, unlike the monitor's in gnome.sh: load
+# has nothing to ask for them on a machine where OpenLogi has not run, and without them the settings match no device.
 
 OPENLOGI_CONFIG="$HOME/.config/openlogi/config.toml"
 
