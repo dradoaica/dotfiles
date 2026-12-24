@@ -1,6 +1,7 @@
 #!/bin/bash
 # JetBrains Toolbox, in /opt/jetbrains-toolbox. Installed once, since it updates itself, from the newest release that
 # is at least RELEASE_MIN_AGE_DAYS old (see lib.sh), checked against the SHA-256 file JetBrains publishes next to it.
+# It is put in the app menu, and does the rest itself when you first open it, such as starting at login.
 # shellcheck disable=SC2034 # read by component_main in lib/components.sh
 TITLE="JetBrains Toolbox"
 
@@ -10,7 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 # JETBRAINS_TOOLBOX_DIR stands in for it in the tests
 INSTALL_DIR="${JETBRAINS_TOOLBOX_DIR:-/opt/jetbrains-toolbox}"
-# Toolbox writes this on its first start, which puts it in the app menu
+# Puts it in the app menu
 DESKTOP_ENTRY="$HOME/.local/share/applications/jetbrains-toolbox.desktop"
 
 # Print, as JSON, the Linux download (link and checksumLink) of the newest release that is old enough, or nothing.
@@ -23,11 +24,7 @@ download() {
       | sort_by(.date, (.build | split(".") | map(tonumber))) | last // empty | .downloads.linux'
 }
 
-on_install() {
-  if [ -x "$INSTALL_DIR/bin/jetbrains-toolbox" ]; then
-    echo "JetBrains Toolbox is already installed"
-    return
-  fi
+install_newest() {
   local release checksum archive
   release="$(download)"
   [ -n "$release" ] || error "Found no release that is at least $RELEASE_MIN_AGE_DAYS days old" || return
@@ -39,19 +36,37 @@ on_install() {
   trap "rm -f '$archive'" EXIT
   download_verified "$(jq -r '.link' <<< "$release")" "$checksum" "$archive"
   sudo mkdir -p "$INSTALL_DIR"
-  sudo tar -xzf "$archive" -C "$INSTALL_DIR" --strip-components=1
+  # Owned by root, not by the user ID of whoever built the archive, which tar keeps when it runs as root
+  sudo tar -xzf "$archive" -C "$INSTALL_DIR" --strip-components=1 --no-same-owner
   sudo chmod +x "$INSTALL_DIR/bin/jetbrains-toolbox"
-  # The first start registers its desktop entry and autostart. Wait for the entry, for up to a minute on a slow first
-  # start, then stop it again.
-  "$INSTALL_DIR/bin/jetbrains-toolbox" &
-  local waited
-  for waited in $(seq 60); do
-    [ ! -f "$DESKTOP_ENTRY" ] || break
-    sleep 1
-  done
-  pkill jetbrains-toolbox || true
-  [ -f "$DESKTOP_ENTRY" ] || error "JetBrains Toolbox did not register itself in $waited seconds; start it once" \
-    "from the app menu or with $INSTALL_DIR/bin/jetbrains-toolbox" || return
+}
+
+# Toolbox writes this entry itself on its first start, but not reliably: started by the installer on a fresh Ubuntu, it
+# did in some runs and never in others. Written here, it does not have to be started. An entry that is there is kept,
+# since Toolbox points it at its own updated copy.
+add_to_app_menu() {
+  [ ! -f "$DESKTOP_ENTRY" ] || return 0
+  mkdir -p "$(dirname "$DESKTOP_ENTRY")"
+  cat > "$DESKTOP_ENTRY" << ENTRY
+[Desktop Entry]
+Type=Application
+Name=JetBrains Toolbox
+Exec=$INSTALL_DIR/bin/jetbrains-toolbox %u
+Icon=$INSTALL_DIR/bin/toolbox.svg
+Categories=Development;
+StartupWMClass=jetbrains-toolbox
+StartupNotify=false
+Terminal=false
+ENTRY
+}
+
+on_install() {
+  if [ -x "$INSTALL_DIR/bin/jetbrains-toolbox" ]; then
+    echo "JetBrains Toolbox is already installed"
+  else
+    install_newest
+  fi
+  add_to_app_menu
 }
 
 has_download() {
@@ -64,7 +79,7 @@ on_sources() {
 
 on_doctor() {
   check "JetBrains Toolbox is installed in $INSTALL_DIR" test -x "$INSTALL_DIR/bin/jetbrains-toolbox"
-  check "JetBrains Toolbox is in the app menu (it registers itself on its first start)" test -f "$DESKTOP_ENTRY"
+  check "JetBrains Toolbox is in the app menu" test -f "$DESKTOP_ENTRY"
 }
 
 component_main "$@"

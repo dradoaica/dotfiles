@@ -1,10 +1,9 @@
 #!/bin/bash
 # Test which release scripts/components/jetbrains-toolbox.sh installs: the newest one that is at least
 # RELEASE_MIN_AGE_DAYS old, the higher build when two came out the same day, and only when the download matches its
-# SHA-256, and that it waits for Toolbox to register itself. With stand-ins for curl (serving made-up releases and a
-# made-up archive), sudo, sleep and pkill, which record how they were called, a home directory in the test folder and
-# JETBRAINS_TOOLBOX_DIR in place of /opt, so nothing is downloaded and no running Toolbox is stopped. CI runs it, and
-# so does `make test`.
+# SHA-256, and that it puts Toolbox in the app menu. With stand-ins for curl (serving made-up releases and a made-up
+# archive) and sudo, which record how they were called, a home directory in the test folder and JETBRAINS_TOOLBOX_DIR
+# in place of /opt, so nothing is downloaded. CI runs it, and so does `make test`.
 
 set -euo pipefail
 
@@ -20,15 +19,11 @@ export HOME="$TEST_DIR/home"
 DESKTOP_ENTRY="$HOME/.local/share/applications/jetbrains-toolbox.desktop"
 unset RELEASE_MIN_AGE_DAYS
 
-# The archive JetBrains publishes: one folder, with the program in bin/, which here records that it started and
-# registers itself, unless $STATE/no-register says it should not
-cat > "$TEST_DIR/archive/jetbrains-toolbox-1/bin/jetbrains-toolbox" << 'EOF'
-#!/bin/sh
-echo "jetbrains-toolbox started" >> "$CALLS"
-[ -e "$STATE/no-register" ] && exit 0
-mkdir -p "$HOME/.local/share/applications"
-echo '[Desktop Entry]' > "$HOME/.local/share/applications/jetbrains-toolbox.desktop"
-EOF
+# The archive JetBrains publishes: one folder, with the program in bin/, which here records when it is started
+# The $CALLS is for the program
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "jetbrains-toolbox started" >> "$CALLS"\n' \
+  > "$TEST_DIR/archive/jetbrains-toolbox-1/bin/jetbrains-toolbox"
 tar -czf "$STATE/archive.tar.gz" -C "$TEST_DIR/archive" jetbrains-toolbox-1
 sha256sum "$STATE/archive.tar.gz" | cut -d' ' -f1 > "$STATE/checksum"
 
@@ -56,12 +51,10 @@ case "$name" in
     ;;
   # The paths are in the test folder, so what it runs as root can run as the user
   sudo) exec "$@" ;;
-  # Short, so waiting for Toolbox to register itself takes a moment rather than a minute
-  sleep) exec /usr/bin/sleep 0.05 ;;
 esac
 EOF
 chmod +x "$TEST_DIR/bin/stand-in"
-for name in curl sudo sleep pkill; do
+for name in curl sudo; do
   ln -s stand-in "$TEST_DIR/bin/$name"
 done
 export PATH="$TEST_DIR/bin:$PATH"
@@ -88,17 +81,12 @@ install
 { [ "$status" -eq 0 ] && downloaded 3.9.1.100; } || fail "3.9.1.100 was not the release downloaded: $output"
 ok "the newest release at least 7 days old, and of two from the same day, the higher build"
 [ -x "$JETBRAINS_TOOLBOX_DIR/bin/jetbrains-toolbox" ] || fail "the archive was not unpacked into the install folder"
-{ grep -qx "jetbrains-toolbox started" "$CALLS" && [ -f "$DESKTOP_ENTRY" ]; } \
-  || fail "Toolbox was not started to register itself: $output"
-grep -q '^pkill ' "$CALLS" || fail "Toolbox was left running after it registered itself"
-ok "the archive is unpacked into the install folder, and Toolbox is started once to register itself, then stopped"
-
-touch "$STATE/no-register"
-install
-{ [ "$status" -ne 0 ] && grep -q "did not register itself" <<< "$output"; } \
-  || fail "a Toolbox that did not register itself was not reported: $output"
-rm "$STATE/no-register"
-ok "a Toolbox that does not register itself fails the install, saying how to start it"
+ok "the archive is unpacked into the install folder"
+desktop-file-validate "$DESKTOP_ENTRY" || fail "the entry in the app menu is missing or not valid"
+grep -qx "Exec=$JETBRAINS_TOOLBOX_DIR/bin/jetbrains-toolbox %u" "$DESKTOP_ENTRY" \
+  || fail "the entry in the app menu does not start Toolbox: $(cat "$DESKTOP_ENTRY")"
+! grep -q "jetbrains-toolbox started" "$CALLS" || fail "Toolbox was started by the installer"
+ok "Toolbox is in the app menu, on a new account too, without being started"
 
 releases "$(release 3.9.1.1 10)" "$(release 3.10.0.1 10)"
 install
@@ -127,3 +115,10 @@ output="$(bash "$COMPONENT" install 2>&1)"
 grep -q "already installed" <<< "$output" || fail "an installed Toolbox was installed again: $output"
 ! grep -q '^curl ' "$CALLS" || fail "an installed Toolbox was downloaded again"
 ok "an installed Toolbox, which updates itself, is left alone"
+echo "# written by Toolbox" > "$DESKTOP_ENTRY"
+bash "$COMPONENT" install > /dev/null
+grep -qx "# written by Toolbox" "$DESKTOP_ENTRY" || fail "the entry that Toolbox wrote was replaced"
+rm "$DESKTOP_ENTRY"
+bash "$COMPONENT" install > /dev/null
+[ -f "$DESKTOP_ENTRY" ] || fail "a missing entry was not put back"
+ok "the entry that Toolbox keeps up to date is left alone, and a missing one is put back"
