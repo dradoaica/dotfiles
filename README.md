@@ -116,20 +116,21 @@ does, so an older machine ends up like a fresh install.
 
 Run `make` to list every target.
 
-| Command            | What it does                                                                                |
-|--------------------|---------------------------------------------------------------------------------------------|
-| `make update`      | Updates every package, tool and GNOME extension, cleans up, then runs `make doctor`.        |
-| `make firmware`    | Updates the firmware, asking before each update.                                            |
-| `make doctor`      | Checks, changing nothing, that the machine is as installed and every setting is saved.      |
-| `make dump`        | Saves the current GNOME extensions and settings, and the app settings, into the repository. |
-| `make load`        | Applies the saved GNOME and app settings.                                                   |
-| `make drift`       | Lists what is installed but not in `packages/`, so a fresh install would miss it.           |
-| `make link-status` | Lists the dotfiles that are not linked, or linked to a file no longer in the repository.    |
-| `make link`        | Links the dotfiles, fixing what `make link-status` reports.                                 |
-| `make unlink`      | Removes the links and puts back the files they replaced.                                    |
-| `make packages`    | Adds the sources and installs everything, the first part of `make install`.                 |
-| `make sources`     | Checks that every source and download the installer uses still works.                       |
-| `make signing`     | Sets up commit signing (see [Post-Install](#post-install)).                                 |
+| Command             | What it does                                                                                |
+|---------------------|---------------------------------------------------------------------------------------------|
+| `make update`       | Updates every package, tool and GNOME extension, cleans up, then runs `make doctor`.        |
+| `make firmware`     | Updates the firmware, asking before each update.                                            |
+| `make doctor`       | Checks, changing nothing, that the machine is as installed and every setting is saved.      |
+| `make dump`         | Saves the current GNOME extensions and settings, and the app settings, into the repository. |
+| `make load`         | Applies the saved GNOME and app settings.                                                   |
+| `make drift`        | Lists what is installed but not in `packages/`, so a fresh install would miss it.           |
+| `make link-status`  | Lists the dotfiles that are not linked, or linked to a file no longer in the repository.    |
+| `make link`         | Links the dotfiles, fixing what `make link-status` reports.                                 |
+| `make unlink`       | Removes the links and puts back the files they replaced.                                    |
+| `make packages`     | Adds the sources and installs everything, the first part of `make install`.                 |
+| `make sources`      | Checks that every source and download the installer uses still works.                       |
+| `make test-install` | Runs the whole installer in a new virtual machine, then deletes it.                         |
+| `make signing`      | Sets up commit signing (see [Post-Install](#post-install)).                                 |
 
 ### Changing the Setup
 
@@ -182,7 +183,7 @@ search the history for what you have typed, and Tab completion ignores case. The
 
 ## Testing
 
-Two workflows run in an Ubuntu 26.04 container:
+Three workflows run on GitHub, the first two in an Ubuntu 26.04 container:
 
 - [CI](.github/workflows/ci.yml), on every push to `main` and every pull request, checks what depends only on this
   repository: `make lint`, `make test` (the tests in [`tests/`](tests), each saying at its top what it covers) and
@@ -191,6 +192,8 @@ Two workflows run in an Ubuntu 26.04 container:
   use them change, runs `make sources` and checks that apt can install all of `apt.txt` together. It is kept apart, so
   an outage of an outside server cannot fail a push that changed something else, and the weekly run catches a source
   that broke while nothing here changed.
+- [Install](.github/workflows/install.yml), every month, runs `make test-install`: the whole installer, for real, on a
+  fresh Ubuntu in a virtual machine. Run it on your own machine before a change to how things are installed.
 
 The pre-push hook runs `make lint test` too, since `main` is pushed to directly, and refuses unsigned commits to
 `main` before GitHub does. How the tests keep away from your own settings is in

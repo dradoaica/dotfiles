@@ -5,11 +5,11 @@ SHELL := /bin/bash
 SCRIPTS = $(shell bash scripts/shell-files.sh)
 
 .DEFAULT_GOAL := help
-.PHONY: help install update packages link unlink link-status doctor extensions load dump lint test sources drift signing \
-	firmware
+.PHONY: help install update packages link unlink link-status doctor extensions load dump lint test \
+	test-install sources drift signing firmware
 
 help: ## List the available targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
 install: ## Set up everything: packages, links, GNOME extensions and settings
 	bash scripts/install.sh
@@ -66,3 +66,6 @@ lint: ## Run shellcheck and shfmt on the scripts, and check them for the pitfall
 
 test: ## Run the tests in tests/, which use a private home directory and settings database
 	@for test in tests/*.sh; do echo "== $$test"; bash "$$test" || exit 1; done
+
+test-install: ## Run the whole installer in a new virtual machine, then delete it (takes long)
+	bash scripts/test-install.sh

@@ -47,6 +47,9 @@ machine or the network (apt, curl, snap, code...) are replaced with a stand-in s
 records how it was called; see [`tests/drift.sh`](tests/drift.sh) for one. A test prints `ok` for each expectation,
 or `FAIL` with what it found, and stops.
 
+The stand-ins cannot show that a real install works. `make test-install` does, in a new virtual machine that it deletes
+afterwards; run it after changing how something is installed. CI runs it every month.
+
 ## Comments and Messages
 
 - Each script starts with a comment saying what it does and why.

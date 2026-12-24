@@ -1,0 +1,38 @@
+name: Install
+
+# Run the whole installer on a fresh Ubuntu, in a virtual machine (scripts/test-install.sh): monthly, since it takes
+# long and downloads gigabytes, and by hand from the Actions tab. CI only tests the scripts with stand-ins for apt, snap
+# and the downloads. The keepalive job in sources.yml keeps the schedule enabled.
+on:
+  schedule:
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+
+# Actions are pinned to a commit, since a tag can be moved to other code; Dependabot updates the pins and the
+# version comments.
+
+# The job only reads the repository
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Let Multipass use the runner's hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Multipass
+        run: |
+          sudo snap install multipass
+          timeout 120 bash -c 'until multipass list > /dev/null 2>&1; do sleep 2; done'
+      - name: Install everything in a new virtual machine
+        run: bash scripts/test-install.sh

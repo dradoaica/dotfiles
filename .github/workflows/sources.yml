@@ -72,7 +72,7 @@ jobs:
         run: bash scripts/packages.sh --simulate
 
   # GitHub turns off a public repository's schedule after 60 days without activity, which is when the weekly check
-  # matters most. Enabling the workflow from its own scheduled run resets that timer.
+  # matters most. Enabling a workflow resets its timer, so this does it for each one with a schedule.
   keepalive:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
@@ -80,7 +80,10 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Keep the weekly schedule enabled
-        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sources.yml/enable"
+      - name: Keep the schedules enabled
+        run: |
+          for workflow in sources.yml install.yml; do
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/enable"
+          done
         env:
           GH_TOKEN: ${{ github.token }}
