@@ -132,7 +132,7 @@ Run `make` to list every target.
 | `make unlink`       | Removes the links and puts back the files they replaced.                                    |
 | `make packages`     | Adds the sources and installs everything, the first part of `make install`.                 |
 | `make sources`      | Checks that every source and download the installer uses still works.                       |
-| `make test-install` | Runs the whole installer in a new virtual machine, then deletes it.                         |
+| `make test-install` | Installs, installs again and updates in a new virtual machine, then deletes it.             |
 | `make signing`      | Sets up commit signing (see [Post-Install](#post-install)).                                 |
 
 ### Changing the Setup
@@ -196,7 +196,7 @@ Three workflows run on GitHub, the first two in an Ubuntu 26.04 container:
   an outage of an outside server cannot fail a push that changed something else, and the weekly run catches a source
   that broke while nothing here changed.
 - [Install](.github/workflows/install.yml), every month, runs `make test-install`: the whole installer, for real, on a
-  fresh Ubuntu in a virtual machine. Run it on your own machine before a change to how things are installed.
+  fresh Ubuntu in a virtual machine, then `make packages` and `make update` on top of it. Run it on your own machine before a change to how things are installed.
 
 The pre-push hook runs `make lint test` too, since `main` is pushed to directly, and refuses unsigned commits to
 `main` before GitHub does. How the tests keep away from your own settings is in

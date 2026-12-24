@@ -1,7 +1,8 @@
 #!/bin/bash
 # Run the whole installer on a fresh Ubuntu, in a new virtual machine that is deleted at the end: the tests in tests/
 # replace apt, snap and the downloads with stand-ins, so only this shows that a real install works from start to
-# finish. It installs this working copy, with the changes that are not committed yet. Needs Multipass, about 40 GB of
+# finish. Then run packages.sh again and update.sh, which find everything already there, as on a machine in use. It
+# installs this working copy, with the changes that are not committed yet. Needs Multipass, about 40 GB of
 # disk and a fast connection, and takes long. CI runs it every month (.github/workflows/install.yml).
 # Usage: test-install.sh [--keep]
 #   --keep  keep the virtual machine, to look into a failure: multipass shell dotfiles-install-test
@@ -16,8 +17,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 VM=dotfiles-install-test
-# Steps that cannot work without someone at the machine: GnuPG asks for the new key's passphrase in a dialog
-EXPECTED_FAILURES=("Docker credentials")
+# Steps that cannot work without someone at the machine: GnuPG asks for the new key's passphrase in a dialog, and
+# doctor, which update.sh runs last, also misses the GitHub login, commit signing and a GNOME session
+EXPECTED_FAILURES=("Docker credentials" Doctor)
 
 keep=false
 case "${1:-}" in
@@ -91,26 +93,31 @@ git -C "$ROOT_DIR" ls-files -z --cached --others --exclude-standard \
 copy_to_vm "$work/repo.tar" 'mkdir -p ~/Projects/dotfiles && tar -xf - -C ~/Projects/dotfiles \
   && git -C ~/Projects/dotfiles init --quiet'
 
-echo "== Running the installer"
-# The newest releases, not the ones a week old: Docker only offers its newest build, which may be younger than that
-status=0
-in_vm_long install 'cd ~/Projects/dotfiles && RELEASE_MIN_AGE_DAYS=0 xvfb-run -a bash scripts/install.sh' 2>&1 \
-  | tee "$work/install.log" || status=$?
+# In this order: packages.sh and update.sh find what install.sh left
+RUNS=(install packages update)
+for run in "${RUNS[@]}"; do
+  echo "== Running $run.sh"
+  # The newest releases, not the ones a week old: Docker only offers its newest build, which may be younger than that.
+  # Its failures are read from its output below.
+  in_vm_long "$run" "cd ~/Projects/dotfiles && RELEASE_MIN_AGE_DAYS=0 xvfb-run -a bash scripts/$run.sh" 2>&1 \
+    | tee "$work/$run.log" || true
+done
 
 echo "== Results"
-# step prints "!! <name> failed" for each step that failed, in the scripts install.sh runs too
-mapfile -t failed < <(sed -nE 's/^!! (.*) failed \(exit code [0-9]+\)$/\1/p' "$work/install.log" | sort -u)
-for name in "${failed[@]}"; do
-  # Packages fails when any step in it does, and those are listed themselves
-  [ "$name" != Packages ] || continue
-  if [[ " ${EXPECTED_FAILURES[*]/#/|} " == *"|$name "* ]]; then
-    echo "ok    $name failed, as expected without anyone at the machine"
-  else
-    check "$name" error "failed; see its output above"
-  fi
+for run in "${RUNS[@]}"; do
+  # step prints "!! <name> failed" for each step that failed, in the scripts install.sh runs too
+  mapfile -t failed < <(sed -nE 's/^!! (.*) failed \(exit code [0-9]+\)$/\1/p' "$work/$run.log" | sort -u)
+  for name in "${failed[@]}"; do
+    # Packages fails when any step in it does, and those are listed themselves
+    [ "$name" != Packages ] || continue
+    if [[ " ${EXPECTED_FAILURES[*]/#/|} " == *"|$name "* ]]; then
+      echo "ok    $run.sh: $name failed, as expected without anyone at the machine"
+    else
+      check "$run.sh: $name" error "failed; see its output above"
+    fi
+  done
+  check "$run.sh ran to the end" grep -E '^(Done\.|Done, but these steps failed)' "$work/$run.log"
 done
-grep -qE '^(Done\.|Done, but these steps failed)' "$work/install.log" \
-  || check "the installer ran to the end" error "it stopped with exit code $status"
 check "every dotfile is linked" in_vm 'cd ~/Projects/dotfiles && bash scripts/link.sh --check'
 check "every package in packages/apt.txt is installed" in_vm 'cd ~/Projects/dotfiles && . scripts/lib.sh
   status=0
@@ -120,4 +127,4 @@ check "a new shell starts without errors" in_vm '
   errors="$(bash -ic true 2>&1 | grep -vE "job control|terminal process group" || true)"
   [ -z "$errors" ] || { echo "$errors"; exit 1; }'
 
-finish_checks "The installer works on a fresh Ubuntu $TARGET_RELEASE"
+finish_checks "Installing, installing again and updating work on a fresh Ubuntu $TARGET_RELEASE"

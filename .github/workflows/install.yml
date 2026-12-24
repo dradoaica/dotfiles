@@ -1,6 +1,6 @@
 name: Install
 
-# Run the whole installer on a fresh Ubuntu, in a virtual machine (scripts/test-install.sh): monthly, since it takes
+# Install, install again and update on a fresh Ubuntu, in a virtual machine (scripts/test-install.sh): monthly, since it takes
 # long and downloads gigabytes, and by hand from the Actions tab. CI only tests the scripts with stand-ins for apt, snap
 # and the downloads. The keepalive job in sources.yml keeps the schedule enabled.
 on:
