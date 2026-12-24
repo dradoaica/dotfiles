@@ -49,8 +49,9 @@ key_has_passphrase() {
 key_never_expires() {
   local keys fingerprint expiry
   keys="$(gpg --list-keys --with-colons "$KEY_NAME" 2> /dev/null)"
-  [ -n "$keys" ] || error "there is no key named $KEY_NAME" || return
   fingerprint="$(awk -F: '$1 == "fpr" { print $10; exit }' <<< "$keys")"
+  # Not whether gpg printed anything: it can print a line about its trust database without finding a key
+  [ -n "$fingerprint" ] || error "there is no key named $KEY_NAME" || return
   # The key and the subkey pass encrypts with
   expiry="$(awk -F: '($1 == "pub" || $1 == "sub") && $7 != "" { print $7 }' <<< "$keys" | sort -n | head -1)"
   if [ -n "$expiry" ]; then
