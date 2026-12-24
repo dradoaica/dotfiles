@@ -115,19 +115,20 @@ does, so an older machine ends up like a fresh install.
 
 Run `make` to list every target.
 
-| Command            | What it does                                                                                   |
-|--------------------|------------------------------------------------------------------------------------------------|
-| `make update`      | Updates every package, tool, firmware and GNOME extension, cleans up, then runs `make doctor`. |
-| `make doctor`      | Checks, changing nothing, that the machine is as installed and every setting is saved.         |
-| `make dump`        | Saves the current GNOME extensions and settings, and the app settings, into the repository.    |
-| `make load`        | Applies the saved GNOME and app settings.                                                      |
-| `make drift`       | Lists what is installed but not in `packages/`, so a fresh install would miss it.              |
-| `make link-status` | Lists the dotfiles that are not linked, or linked to a file no longer in the repository.       |
-| `make link`        | Links the dotfiles, fixing what `make link-status` reports.                                    |
-| `make unlink`      | Removes the links and puts back the files they replaced.                                       |
-| `make packages`    | Adds the sources and installs everything, the first part of `make install`.                    |
-| `make sources`     | Checks that every source and download the installer uses still works.                          |
-| `make signing`     | Sets up commit signing (see [Post-Install](#post-install)).                                    |
+| Command            | What it does                                                                                |
+|--------------------|---------------------------------------------------------------------------------------------|
+| `make update`      | Updates every package, tool and GNOME extension, cleans up, then runs `make doctor`.        |
+| `make firmware`    | Updates the firmware, asking before each update.                                            |
+| `make doctor`      | Checks, changing nothing, that the machine is as installed and every setting is saved.      |
+| `make dump`        | Saves the current GNOME extensions and settings, and the app settings, into the repository. |
+| `make load`        | Applies the saved GNOME and app settings.                                                   |
+| `make drift`       | Lists what is installed but not in `packages/`, so a fresh install would miss it.           |
+| `make link-status` | Lists the dotfiles that are not linked, or linked to a file no longer in the repository.    |
+| `make link`        | Links the dotfiles, fixing what `make link-status` reports.                                 |
+| `make unlink`      | Removes the links and puts back the files they replaced.                                    |
+| `make packages`    | Adds the sources and installs everything, the first part of `make install`.                 |
+| `make sources`     | Checks that every source and download the installer uses still works.                       |
+| `make signing`     | Sets up commit signing (see [Post-Install](#post-install)).                                 |
 
 ### Changing the Setup
 

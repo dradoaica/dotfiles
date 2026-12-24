@@ -28,4 +28,5 @@ if [ -f /var/run/reboot-required ]; then
   fi
 fi
 
+echo "Firmware is updated on its own, with: make firmware"
 finish "Done. Log out and back in if GNOME extensions or Node were updated."

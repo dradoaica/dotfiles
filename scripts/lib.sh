@@ -42,7 +42,7 @@ COMPONENTS=(
   docker-desktop docker-credentials kubernetes
   clamav udev
   openlogi github-debs wayland-scroll-factor craft-apps idplug
-  firmware pipx
+  pipx
 )
 COMPONENT_ACTIONS=(install update sources doctor tracked)
 

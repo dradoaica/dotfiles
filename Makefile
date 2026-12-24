@@ -5,7 +5,8 @@ SHELL := /bin/bash
 SCRIPTS = $(shell bash scripts/shell-files.sh)
 
 .DEFAULT_GOAL := help
-.PHONY: help install update packages link unlink link-status doctor extensions load dump lint test sources drift signing
+.PHONY: help install update packages link unlink link-status doctor extensions load dump lint test sources drift signing \
+	firmware
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -15,6 +16,9 @@ install: ## Set up everything: packages, links, GNOME extensions and settings
 
 update: ## Update everything the installer set up, then run doctor
 	bash scripts/update.sh
+
+firmware: ## Update the firmware, asking before each update (not part of make update)
+	bash scripts/firmware.sh
 
 packages: ## Add the repositories and install the packages
 	bash scripts/packages.sh
