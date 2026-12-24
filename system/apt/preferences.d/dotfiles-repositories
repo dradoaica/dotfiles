@@ -1,0 +1,26 @@
+# Keep each repository in system/apt/sources.list.d/ to the packages wanted from it, by the server it comes from, as
+# dotfiles-ppas does for the PPAs. Copied to /etc/apt/preferences.d/ by scripts/packages.sh.
+
+Package: *
+Pin: origin "download.docker.com"
+Pin-Priority: 100
+
+Package: docker-ce-cli
+Pin: origin "download.docker.com"
+Pin-Priority: 500
+
+Package: *
+Pin: origin "cli.github.com"
+Pin-Priority: 100
+
+Package: gh
+Pin: origin "cli.github.com"
+Pin-Priority: 500
+
+Package: *
+Pin: origin "dl.google.com"
+Pin-Priority: 100
+
+Package: google-chrome-stable
+Pin: origin "dl.google.com"
+Pin-Priority: 500

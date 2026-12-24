@@ -36,28 +36,23 @@ apt_sources() {
   # Steam needs 32-bit libraries
   sudo dpkg --add-architecture i386
 
-  # Keep each PPA and repository to the packages listed for it, so it cannot replace a package from Ubuntu's archive.
-  # Written first, so none is ever in use without them. With tee, since the `install` of Ubuntu 26.04 (uutils) cannot
-  # replace a file that is already there with what is piped into it.
-  ppa_preferences | sudo tee /etc/apt/preferences.d/dotfiles-ppas > /dev/null
-  repository_preferences | sudo tee /etc/apt/preferences.d/dotfiles-repositories > /dev/null
-
-  # One that cannot be added, such as when its vendor changed the signing key, does not keep out the ones after it
-  local ppas ppa repositories repository failed=()
-  # The first word of each line; the rest are the packages wanted from the PPA
-  mapfile -t ppas < <(read_list ppas.txt | awk '{ print $1 }')
-  # Without the apt-get update add-apt-repository runs after each one: every update fetches all the PPAs added so far,
-  # which takes minutes when Launchpad is slow. The step after this one updates once.
-  for ppa in "${ppas[@]}"; do
-    sudo add-apt-repository -y --no-update "$ppa" || failed+=("$ppa")
+  # APT_DIR stands in for it in the tests
+  local apt_dir="${APT_DIR:-/etc/apt}" file ppa failed=()
+  # The preferences first, so no source is ever in use without the ones that keep it to its packages
+  sudo install -m 0644 -t "$apt_dir/preferences.d" "$ROOT_DIR"/system/apt/preferences.d/*
+  # The repositories, each with its signing key in the file. Chrome's package keeps its own file up to date once it is
+  # installed, so that one is only written when it is missing.
+  for file in "$ROOT_DIR"/system/apt/sources.list.d/*.sources; do
+    [ "${file##*/}" = google-chrome.sources ] && [ -e "$apt_dir/sources.list.d/${file##*/}" ] && continue
+    sudo install -m 0644 -t "$apt_dir/sources.list.d" "$file"
   done
 
-  # The repositories with their own signing key
-  sudo install -m 0755 -d /usr/share/keyrings /etc/apt/keyrings
-  mapfile -t repositories < <(read_list repositories.txt)
-  for repository in "${repositories[@]}"; do
-    add_repository "$repository" "$VERSION_CODENAME" || failed+=("${repository%% *}")
-  done
+  # A PPA that cannot be added does not keep out the ones after it. Without the apt-get update add-apt-repository runs
+  # after each one: every update fetches all the PPAs added so far, which takes minutes when Launchpad is slow. The step
+  # after this one updates once.
+  while read -r ppa; do
+    sudo add-apt-repository -y --no-update "$ppa" < /dev/null || failed+=("$ppa")
+  done < <(read_list ppas.txt)
   [ "${#failed[@]}" -eq 0 ] || error "Could not add: ${failed[*]}; see the errors above"
 }
 

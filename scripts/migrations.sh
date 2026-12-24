@@ -17,3 +17,6 @@ source "$SCRIPT_DIR/lib.sh"
 if deb_installed clamav-daemon; then
   apt_get purge -y clamav-daemon
 fi
+
+# 2026-12-24: the signing keys are in the .sources files in system/apt/, which the next step installs, not in keyrings
+sudo rm -f /etc/apt/keyrings/docker.asc /etc/apt/keyrings/githubcli-archive-keyring.gpg

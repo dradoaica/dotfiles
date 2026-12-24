@@ -24,27 +24,28 @@ commits_signed() {
     return 1
   fi
 }
-# The preferences that keep each PPA and repository to the packages listed for it in packages/
-sources_pinned() {
-  { ppa_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-ppas \
-    && repository_preferences | cmp -s - /etc/apt/preferences.d/dotfiles-repositories; } \
-    || error "write them with: make packages" || return
+# The files in system/apt/, except Chrome's repository, which its package rewrites
+apt_files_installed() {
+  local file
+  for file in "$ROOT_DIR"/system/apt/*/*; do
+    [ "${file##*/}" = google-chrome.sources ] || cmp "$file" "/etc/apt/${file#*/system/apt/}" \
+      || error "install them with: make packages" || return
+  done
 }
-# Every PPA and repository in packages/ is one apt reads. A release upgrade disables them, and their packages then stay
+# Every PPA in packages/ppas.txt and repository in system/apt/ is one apt reads. A release upgrade disables them, and their packages then stay
 # installed but stop getting updates, without an error.
 sources_enabled() {
-  local policy codename ppa name uri suite status=0
+  local policy codename ppa uri suite status=0
   policy="$(apt-cache policy)" || return 1
   codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
   # apt-cache policy lists each source as "<priority> <URI> <suite>/<component> <architecture> Packages"
-  while read -r ppa _; do
+  while read -r ppa; do
     grep -qF " https://ppa.launchpadcontent.net/${ppa#ppa:}/ubuntu $codename/" <<< "$policy" \
       || error "not enabled: $ppa" || status=1
   done < <(read_list ppas.txt)
-  while read -r name _ _ _ uri suite _; do
-    grep -qF " ${uri%/} ${suite//"{codename}"/$codename}/" <<< "$policy" \
-      || error "not enabled: $name ($uri)" || status=1
-  done < <(read_list repositories.txt)
+  while read -r uri suite; do
+    grep -qF " ${uri%/} $suite/" <<< "$policy" || error "not enabled: $uri" || status=1
+  done < <(apt_repositories)
   [ "$status" -eq 0 ] || error "add them again with: make packages"
 }
 apt_installed() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" { print $2 }'; }
@@ -71,8 +72,8 @@ check "commits to this repository are checked for secrets first (gitleaks pre-co
 
 echo "== Packages"
 check "every package in packages/apt.txt is installed" all_installed apt.txt apt_installed
-check "every PPA and repository in packages/ is enabled, so their packages get updates" sources_enabled
-check "the PPAs and repositories can only replace the packages listed for them in packages/" sources_pinned
+check "every PPA and repository is enabled, so their packages get updates" sources_enabled
+check "the APT preferences and repositories in system/apt/ are installed" apt_files_installed
 
 run_components doctor
 

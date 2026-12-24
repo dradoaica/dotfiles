@@ -1,0 +1,44 @@
+# Keep each PPA in packages/ppas.txt to the packages wanted from it. Everything it offers gets priority 100, below the
+# 500 of Ubuntu's archive: it can still be installed when nothing else provides it, but never replaces a package from
+# Ubuntu. Only the packages named keep priority 500. Launchpad names a PPA's origin LP-PPA-<owner>-<name>, without the
+# name when it is "ppa". Copied to /etc/apt/preferences.d/ by scripts/packages.sh.
+
+Package: *
+Pin: release o=LP-PPA-agornostal-ulauncher
+Pin-Priority: 100
+
+Package: ulauncher
+Pin: release o=LP-PPA-agornostal-ulauncher
+Pin-Priority: 500
+
+Package: *
+Pin: release o=LP-PPA-openrazer-stable
+Pin-Priority: 100
+
+Package: openrazer-* python3-openrazer
+Pin: release o=LP-PPA-openrazer-stable
+Pin-Priority: 500
+
+Package: *
+Pin: release o=LP-PPA-polychromatic-stable
+Pin-Priority: 100
+
+Package: polychromatic*
+Pin: release o=LP-PPA-polychromatic-stable
+Pin-Priority: 500
+
+Package: *
+Pin: release o=LP-PPA-qbittorrent-team-qbittorrent-stable
+Pin-Priority: 100
+
+Package: qbittorrent* libtorrent-rasterbar* python3-libtorrent
+Pin: release o=LP-PPA-qbittorrent-team-qbittorrent-stable
+Pin-Priority: 500
+
+Package: *
+Pin: release o=LP-PPA-s4solutionsllc-nexis
+Pin-Priority: 100
+
+Package: nexis
+Pin: release o=LP-PPA-s4solutionsllc-nexis
+Pin-Priority: 500

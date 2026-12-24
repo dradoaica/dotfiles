@@ -13,25 +13,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 source /etc/os-release
 
-signing_key="$(mktemp)"
-trap 'rm -f "$signing_key"' EXIT
-
 echo "== PPAs for Ubuntu $VERSION_ID ($VERSION_CODENAME)"
-# The lists packages.sh adds the sources from
-mapfile -t ppas < <(read_list ppas.txt | awk '{ print $1 }' | sed 's/^ppa://')
-mapfile -t repositories < <(read_list repositories.txt | sed "s/{codename}/$VERSION_CODENAME/g")
-for ppa in "${ppas[@]}"; do
-  owner="${ppa%%/*}"
-  name="${ppa#*/}"
-  check "ppa:$ppa" url_exists "https://ppa.launchpadcontent.net/$owner/$name/ubuntu/dists/$VERSION_CODENAME/Release"
-done
+while read -r ppa; do
+  check "$ppa" url_exists "https://ppa.launchpadcontent.net/${ppa#ppa:}/ubuntu/dists/$VERSION_CODENAME/Release"
+done < <(read_list ppas.txt)
 
 echo "== APT repositories"
-for repository in "${repositories[@]}"; do
-  read -r name key_url fingerprints _ uri suite _ <<< "$repository"
-  check "$name ($suite)" url_exists "${uri%/}/dists/$suite/Release"
-  check "$name signing key, and its fingerprint" download_signing_key "$key_url" "$fingerprints" "$signing_key"
-done
+while read -r uri suite; do
+  check "$uri ($suite)" url_exists "${uri%/}/dists/$suite/Release"
+done < <(apt_repositories)
 
 run_components sources
 

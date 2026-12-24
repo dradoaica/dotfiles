@@ -27,6 +27,14 @@ other="$(grep -noE 'Ubuntu( Desktop)? [0-9]{2}\.[0-9]{2}' "$ROOT_DIR/README.md" 
 [ -z "$other" ] || fail "the README names another release than TARGET_RELEASE ($TARGET_RELEASE): $other"
 ok "the README names TARGET_RELEASE and no other release"
 
+# The code name is only known on the release itself
+if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "ubuntu $TARGET_RELEASE" ]; then
+  codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+  grep -qx "Suites: $codename" "$ROOT_DIR/system/apt/sources.list.d/docker.sources" \
+    || fail "system/apt/sources.list.d/docker.sources is for another release than TARGET_RELEASE ($codename)"
+  ok "the Docker repository is the one for TARGET_RELEASE"
+fi
+
 echo "== Files as Ubuntu ships them"
 # starts_as_shipped <file in home/bash> <lines before Ubuntu's>: the file holds Ubuntu's copy in /etc/skel unchanged,
 # after that many lines (a shellcheck directive), with only additions after it

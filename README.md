@@ -23,10 +23,10 @@ development workstation, and for keeping it that way.
 
 - Targets **Ubuntu 26.04 on amd64 only**, and stops on anything else. Run it as yourself, not with `sudo`: it asks for
   `sudo` where it needs it. It runs a full `apt-get upgrade`, and takes a while.
-- Adds third-party APT sources: the PPAs in [`packages/ppas.txt`](packages/ppas.txt), each kept to the packages listed
-  next to it so it cannot replace one of Ubuntu's, and the repositories in
-  [`packages/repositories.txt`](packages/repositories.txt), kept to their packages the same way, each trusted with its
-  own signing key, which must have the fingerprint listed there.
+- Adds third-party APT sources: the PPAs in [`packages/ppas.txt`](packages/ppas.txt) and the repositories in
+  [`system/apt/sources.list.d/`](system/apt/sources.list.d), each trusted only with the signing key in its own file.
+  [`system/apt/preferences.d/`](system/apt/preferences.d) keeps each to the packages wanted from it, so it cannot
+  replace one of Ubuntu's.
 - Installs apps from downloads outside Ubuntu and the PPAs (GitHub releases, Docker Desktop, JetBrains Toolbox, nvm
   and the Homebrew installer) only once they are **7 days old** (`RELEASE_MIN_AGE_DAYS` in
   [`scripts/lib.sh`](scripts/lib.sh) says why, and how to change it), each checked against a SHA-256 or fetched at a
@@ -95,10 +95,10 @@ Not automated, because they need you to answer prompts: proprietary drivers and 
 | Folder                | What it holds                                                                              |
 |-----------------------|--------------------------------------------------------------------------------------------|
 | `home/`               | Dotfiles, one folder per program, linked into `~` with GNU Stow.                           |
-| `packages/`           | What to install: one list per package manager, and the APT sources.                        |
+| `packages/`           | What to install: one list per package manager, and the PPAs.                               |
 | `gnome/`              | The saved GNOME extensions and settings (`dconf` dumps).                                   |
 | `app-settings/`       | App settings that cannot be symlinked: OpenLogi, Claude Code, default apps, VS Code, Helm. |
-| `system/`             | Files for `/etc`, which cannot be symlinked from `home/` (udev rules).                     |
+| `system/`             | Files for `/etc`, which cannot be symlinked from `home/` (APT repositories, udev rules).   |
 | `scripts/`            | The installer and the `make` targets. `lib.sh` holds the settings to change.               |
 | `scripts/lib/`        | The helpers the scripts share, one file per topic, loaded by `lib.sh`.                     |
 | `scripts/components/` | One script per tool beyond the package lists, such as Docker Desktop or Node.              |
@@ -149,6 +149,9 @@ Run `make` to list every target.
 - **Install an app** by adding it to the matching list in [`packages/`](packages), then running `make packages`. Run
   `make drift` now and then to catch what you installed by hand; add each one to its list, or to
   [`packages/ignore.txt`](packages/ignore.txt) to stop it being reported.
+- **Add a PPA or APT repository** in `packages/ppas.txt` or as a `.sources` file in `system/apt/sources.list.d/`, and
+  name the packages wanted from it in `system/apt/preferences.d/`. When a vendor changes its signing key, `apt` refuses
+  the repository: compare the new key with what the vendor publishes, then replace the one in the file.
 - **Add a tool** that needs more than a package list by copying a script in `scripts/components/`, keeping the actions
   it needs, and adding its name to `COMPONENTS` in `scripts/lib.sh`.
 - **Change GNOME or app settings** in their own preferences, then run `make dump`, review `git diff` and commit,
@@ -160,8 +163,9 @@ Run `make` to list every target.
   program that prints shell code to load (like `fzf --bash`), use `cached_eval` from `00-cache.sh`, which keeps new
   shells fast. `.profile` loads Homebrew and Node for the GNOME session too.
 - **Move to a new Ubuntu release** by changing `TARGET_RELEASE` in [`scripts/lib.sh`](scripts/lib.sh). `make test`
-  then names the other places to change (CI's container and this README). Run `make sources` on the new release
-  first: it checks the release it runs on, and lists the PPAs, repositories and packages that release lacks.
+  then names the other places to change (CI's container, the Docker repository and this README). Run `make sources` on
+  the new release first: it checks the release it runs on, and lists the PPAs, repositories and downloads that release
+  lacks. `bash scripts/packages.sh --simulate` then adds the sources and says which packages it lacks.
   `DOTFILES_ANY_RELEASE=1` lets the installer run on a release other than `TARGET_RELEASE` meanwhile.
 
 ### Machine-Specific Settings
